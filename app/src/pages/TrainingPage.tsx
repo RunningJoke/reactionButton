@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useStore, type StoreApi } from "zustand";
-import { ChevronRight, Minus, Pause, Play, Plug, Plus, Repeat, Square, X } from "lucide-react";
+import { ChevronRight, Minus, Pause, Play, Plug, Plus, Repeat, Square, TrendingDown, TrendingUp, X } from "lucide-react";
 import { useConnectDialog } from "../app/connectDialogStore";
 import { useScreenWakeLock } from "../app/wakeLock";
 import { LED_COUNT } from "@reactpod/program-model";
@@ -17,6 +17,9 @@ import { reportsOfSession, useResults } from "../results/results";
 import type { StoredReport, TrainingSession } from "../results/report";
 import { athleteProgress, formatMs, summarizeValues } from "../results/stats";
 import { isMsSetting, labelOf } from "../editor/settingLabels";
+import { buildCatalog } from "../programs/catalog";
+import { podsNeeded } from "../programs/requirements";
+import { useProgramSource, validateOptionsOf, viewUrl } from "../programs/sources";
 import { AthleteModal, sessionUrl } from "./ResultsPage";
 import { ChangeChip, TrendBars, useProgramName } from "./resultsUi";
 import page from "./Page.module.css";
@@ -272,12 +275,17 @@ function SetCard({ store }: { store: StoreApi<PodSession> }) {
   const visible = all ? ordered : ordered.slice(0, VISIBLE_ATHLETES);
   const shown = selected && !visible.some((a) => a.id === selected) ? [...visible.slice(0, -1), ...ordered.filter((a) => a.id === selected)] : visible;
 
+  // the hero: the game and the round inside the puck, the state in words next to it
+  const idle = connected && podState === "MENU";
+  const game = reportSession && !idle ? programName(reportSession.programPath) : undefined;
+  const roundText = round !== undefined && max !== undefined && !idle ? t("training.view.round", { n: round, max }) : undefined;
+
   const showBar = canCommand && (ready || paused || podState === "RUN" || !!waiting);
 
   // desktop: the last round and the athlete's progress sit in the right column; phone: the last round stays in the flow
   const desktop = useDesktop();
   const lastSection = (
-    <section className={view.block} aria-labelledby="last-title" aria-live="polite">
+    <section className={desktop ? view.block : view.score} aria-labelledby="last-title" aria-live="polite">
       <h3 id="last-title" className={view.blockTitle}>
         {t("training.last.title")}
       </h3>
@@ -298,28 +306,25 @@ function SetCard({ store }: { store: StoreApi<PodSession> }) {
     <article className={view.card} data-state={state} aria-label={setLabel(session) ?? t("training.view.connecting")}>
       <Split sideOnPhone={false} side={desktop ? <div className={view.card}>{lastSection}{progressSection}</div> : null}>
         <div className={view.card}>
-          <section className={view.stateCard} aria-live="polite">
-            <LedRing size={64} colors={TONE_LED[tone] ? Array(LED_COUNT).fill(TONE_LED[tone]) : undefined} />
+          <section className={view.hero} data-tone={tone} data-idle={idle || undefined} aria-live="polite">
+            <LedRing
+              size={idle ? 96 : 128}
+              colors={TONE_LED[tone] ? Array(LED_COUNT).fill(TONE_LED[tone]) : undefined}
+              title={game}
+              subtitle={roundText}
+              label={game ? [game, roundText].filter(Boolean).join(", ") : undefined}
+            />
             <div className={view.stateText}>
-              <span className={view.pill} data-tone={tone}>
-                <span className={view.dot} aria-hidden />
-                {pill}
-              </span>
-              <h2 className={view.game}>
-                {reportSession ? programName(reportSession.programPath) : (setLabel(session) ?? t("training.view.connecting"))}
-              </h2>
+              <h2 className={view.state}>{pill}</h2>
               <p className={view.now}>{nowLine}</p>
-              {round !== undefined && max !== undefined && podState !== "MENU" && (
-                <p className={view.round}>{t("training.view.round", { n: round, max })}</p>
-              )}
             </div>
           </section>
-    
+
           {connected && !reportsOn && <p className={view.warn}>{t("training.view.oldFirmware")}</p>}
           {connected && reportsOn && !remote && <p className={view.muted}>{t("training.noRemote")}</p>}
           {connected && !hasFeature(info, "liveBle") && <p className={view.muted}>{t("training.view.noLiveBle")}</p>}
     
-          <section className={view.block} aria-labelledby="who-title">
+          <section className={view.plain} aria-labelledby="who-title">
             <h3 id="who-title" className={view.blockTitle}>
               {t("training.who.title")}
             </h3>
@@ -347,10 +352,12 @@ function SetCard({ store }: { store: StoreApi<PodSession> }) {
             {!selected && <p className={view.muted}>{t("training.who.hint")}</p>}
           </section>
     
+          {idle && <MenuGames />}
+
           {!desktop && lastSection}
     
           {canCommand && Object.keys(editable).length > 0 && (
-            <section className={`${view.block} ${view.vars}`} aria-labelledby="vars-title">
+            <section className={`${view.plain} ${view.vars}`} aria-labelledby="vars-title">
               <h3 id="vars-title" className={view.blockTitle}>
                 {t("training.vars.title")}
               </h3>
@@ -392,7 +399,7 @@ function SetCard({ store }: { store: StoreApi<PodSession> }) {
           <KeepOpenHint />
     
           {showBar && (
-            <div className={view.bar}>
+            <div className={view.bar} data-dock>
               {ready ? (
                 <button className={`${view.button} ${view.primary} ${view.main}`} disabled={busy} onClick={() => void start()}>
                   <Play size={20} aria-hidden /> {changed ? t("training.view.startWith") : t("training.view.start")}
@@ -404,7 +411,8 @@ function SetCard({ store }: { store: StoreApi<PodSession> }) {
               ) : (
                 <>
                   <button className={`${view.button} ${view.primary} ${view.main}`} disabled={busy} onClick={() => press("continue")}>
-                    <Play size={20} aria-hidden /> {changed ? t("training.continueWith") : t("training.continue")}
+                    <Play size={20} aria-hidden /> {/* phone: the button shares its row; the changed values say "applied with Continue" */}
+                    {changed && desktop ? t("training.continueWith") : t("training.continue")}
                   </button>
                   <div className={view.actions}>
                     <Action id="repeat" caption={t("training.cap.repeat")} title={t("training.cap.repeatLong")}>
@@ -438,6 +446,33 @@ function SetCard({ store }: { store: StoreApi<PodSession> }) {
       </Split>
       <AthleteModal open={adding} onClose={() => setAdding(false)} onSaved={(a) => void assign(a.id)} />
     </article>
+  );
+}
+
+/** No game running: the games in the pods' menu with their light pattern, so the user knows what to pick on the main pod. */
+function MenuGames() {
+  const { t } = useTranslation();
+  const pod = useProgramSource("pod");
+  const games = useMemo(
+    () => buildCatalog(Object.keys(pod.files), pod.read, validateOptionsOf(pod)).programs.filter((e) => e.inMenu),
+    [pod.files, pod.read, pod.supportedTypes, pod.programFormat],
+  );
+  if (games.length === 0) return null;
+  return (
+    <ul className={view.games} aria-label={t("training.view.state.MENU")}>
+      {games.map((entry) => (
+        <li key={entry.path}>
+          <Link to={viewUrl("pod", entry.path)} className={view.gameRow}>
+            <LedRing groups={entry.menu} size={48} label={t("programs.menuPattern")} />
+            <span className={view.gameText}>
+              <span className={view.gameName}>{entry.name}</span>
+              <span className={view.muted}>{podsNeeded(entry.peripherals, t)}</span>
+            </span>
+            <ChevronRight size={18} aria-hidden />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -475,16 +510,17 @@ function LastRound({ kept, sessionId, language }: { kept: readonly StoredReport[
           <p className={view.metric}>{labelOf(metric, t)}</p>
           <div className={view.figures}>
             <div>
-              <span className={view.figureLabel}>{t("training.last.best")}</span>
-              <span className={view.figure}>{formatMs(now.best, language)}</span>
+              <span className={`${view.figure} ${view.lead}`}>{formatMs(now.average, language)}</span>
+              <span className={view.figureLabel}>{t("training.last.average")}</span>
             </div>
             <div>
-              <span className={view.figureLabel}>{t("training.last.average")}</span>
-              <span className={view.figure}>{formatMs(now.average, language)}</span>
+              <span className={view.figure}>{formatMs(now.best, language)}</span>
+              <span className={view.figureLabel}>{t("training.last.best")}</span>
             </div>
           </div>
           {diff !== undefined && (
             <p className={view.change} data-tone={diff < 0 ? "good" : diff > 0 ? "bad" : undefined}>
+              {diff < 0 ? <TrendingDown size={18} aria-hidden /> : diff > 0 ? <TrendingUp size={18} aria-hidden /> : null}
               {diff === 0
                 ? t("training.last.same")
                 : t(diff < 0 ? "training.last.faster" : "training.last.slower", { diff: formatMs(Math.abs(diff), language) })}
@@ -551,8 +587,11 @@ function Stepper({
   const set = (n: number) => onChange(Math.min(max, Math.max(min, n)));
   return (
     <div className={view.field}>
-      <span id={`var-${name}`} className={view.fieldLabel}>
-        <Named name={name} />
+      <span className={view.fieldLabel}>
+        <span id={`var-${name}`}>
+          <Named name={name} />
+        </span>
+        {changed && <span className={view.changed}>{t(`training.vars.changed${applyKey}`)}</span>}
       </span>
       <div className={view.stepper} role="group" aria-labelledby={`var-${name}`}>
         <button className={view.step} disabled={disabled || value <= min} aria-label={t("training.vars.less", { name: label })} onClick={() => set(value - step)}>
@@ -564,7 +603,6 @@ function Stepper({
         <button className={view.step} disabled={disabled || value >= max} aria-label={t("training.vars.more", { name: label })} onClick={() => set(value + step)}>
           <Plus size={20} aria-hidden />
         </button>
-        {changed && <span className={view.changed}>{t(`training.vars.changed${applyKey}`)}</span>}
       </div>
     </div>
   );

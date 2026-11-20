@@ -222,7 +222,7 @@ function PodList() {
   ];
 
   return (
-    <section className={page.section}>
+    <section className={styles.pods}>
       <h2>{t("pod.podList.title", { count: rows.length })}</h2>
       <ul className={styles.podList}>
         {rows.map((row) => (
@@ -231,6 +231,11 @@ function PodList() {
             <span className={styles.podText}>
               <span className={styles.podLabel}>{row.name}</span>
               <PodStatusText health={podHealth(row.alive, row.battery)} percent={row.battery?.percent} />
+              {row.battery?.percent !== undefined && (
+                <span className={styles.battery} data-health={podHealth(row.alive, row.battery)} aria-hidden>
+                  <span style={{ width: `${row.battery.percent}%` }} />
+                </span>
+              )}
             </span>
             {canBlink && (
               <button

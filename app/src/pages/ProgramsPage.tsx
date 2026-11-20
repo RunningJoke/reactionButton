@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, BookLock, ChevronRight, CircleAlert, FileUp, FolderHeart, Loader, Package, Plus } from "lucide-react";
+import { AlertTriangle, BookLock, ChevronRight, CircleAlert, FileUp, FolderHeart, Loader, MoreVertical, Package, Plus } from "lucide-react";
 import { PodIcon } from "../components/PodIcon";
 import { LedRing } from "../components/LedRing";
 import { useExpertMode } from "../editor/expertMode";
@@ -32,15 +32,21 @@ export function ProgramsPage() {
 
   return (
     <div className={`${page.page} ${page.withFab}`}>
-      <section className={page.section}>
+      <section className={`${page.section} ${styles.flat}`}>
         <div className={styles.sectionHeader}>
           <h2 className={styles.heading}>
             <FolderHeart size={16} aria-hidden /> {t("programs.mine")}
           </h2>
-          <div className={styles.headerActions}>
-            <ImportButton />
-            <SetArchiveButtons className={styles.textButton} errorClassName={styles.importError} />
-          </div>
+          {/* rare actions stay out of the way (v2): a disclosure, no menu component needed */}
+          <details className={styles.more}>
+            <summary aria-label={t("game.more")} title={t("game.more")}>
+              <MoreVertical size={22} aria-hidden />
+            </summary>
+            <div className={styles.moreMenu}>
+              <ImportButton />
+              <SetArchiveButtons className={styles.textButton} errorClassName={styles.importError} />
+            </div>
+          </details>
         </div>
         {localCatalog.programs.length === 0 ? (
           <p className={page.muted}>{t("programs.mineEmpty")}</p>
@@ -49,16 +55,13 @@ export function ProgramsPage() {
             entries={localCatalog.programs}
             source="local"
             href={(e) => gameUrl({ id: idByPath.get(e.path)!.id })}
-            tag={(e) => {
-              const origin = idByPath.get(e.path)?.origin;
-              return origin === "pod" ? t("programs.fromPod") : origin === "default" ? t("programs.fromShipped") : null;
-            }}
+            problem={(e) => (pod.available && !loading && pod.files[e.path] === undefined ? t("game.status.notOnPods") : null)}
           />
         )}
       </section>
 
       {pod.available ? (
-        <section className={page.section}>
+        <section className={`${page.section} ${styles.flat}`}>
           <h2 className={styles.heading}>
             <PodIcon size={16} aria-hidden /> {t("programs.onPod")}
           </h2>
@@ -72,7 +75,7 @@ export function ProgramsPage() {
               <AlertTriangle size={16} aria-hidden /> {t("programs.missingInMenu", { path })}
             </p>
           ))}
-          <EntryList entries={podCatalog.programs} source="pod" shipped={shipped.files} files={pod.files} />
+          <EntryList entries={podCatalog.programs} source="pod" />
         </section>
       ) : (
         <p className={styles.connectHint}>
@@ -80,14 +83,14 @@ export function ProgramsPage() {
         </p>
       )}
 
-      <section className={page.section}>
+      <section className={`${page.section} ${styles.flat}`}>
         <h2 className={styles.heading}>
           <Package size={16} aria-hidden /> {t("programs.shipped")}
         </h2>
         <EntryList entries={shippedCatalog.programs} source="shipped" />
       </section>
 
-      <section className={page.section}>
+      <section className={`${page.section} ${styles.flat}`}>
         <h2 className={styles.heading}>
           <BookLock size={16} aria-hidden /> {t("programs.library")}
         </h2>
@@ -95,8 +98,8 @@ export function ProgramsPage() {
         <EntryList entries={library.entries} source={library.source} />
       </section>
 
-      <button className={styles.fab} onClick={() => setCreating(true)} aria-label={t("programs.new")} title={t("programs.new")}>
-        <Plus size={26} aria-hidden />
+      <button className={styles.fab} onClick={() => setCreating(true)}>
+        <Plus size={22} aria-hidden /> {t("programs.new")}
       </button>
       <NewProgramModal open={creating} onClose={() => setCreating(false)} />
     </div>
@@ -154,15 +157,13 @@ function useCatalog(source: ProgramSource) {
 type ListProps = {
   entries: CatalogEntry[];
   source: SourceId;
-  /** for pod entries: shipped files, to mark unchanged defaults */
-  shipped?: Readonly<Record<string, string>>;
-  files?: Readonly<Record<string, string>>;
   /** link target (default: the read-only view) */
   href?: (entry: CatalogEntry) => string;
-  tag?: (entry: CatalogEntry) => string | null;
+  /** a problem in words (chips are for problems only, DESIGN.md) */
+  problem?: (entry: CatalogEntry) => string | null;
 };
 
-function EntryList({ entries, source, shipped, files, href, tag }: ListProps) {
+function EntryList({ entries, source, href, problem }: ListProps) {
   const { t } = useTranslation();
   const [expert] = useExpertMode();
   const podFormat = usePodSession((s) => (s.state === "connected" ? podProgramFormat(s.info) : undefined));
@@ -185,20 +186,23 @@ function EntryList({ entries, source, shipped, files, href, tag }: ListProps) {
               </span>
             )}
             <span className={styles.text}>
-              <span className={styles.name}>
-                {entry.name}
-                {tag?.(entry) && <span className={styles.tag}>{tag(entry)}</span>}
-                {source === "pod" && shipped && files && shipped[entry.path] === files[entry.path] && (
-                  <span className={styles.tag}>{t("programs.unchanged")}</span>
-                )}
-                {source === "pod" && !entry.inMenu && entry.kind === "program" && <span className={styles.tag}>{t("programs.notInMenu")}</span>}
-              </span>
+              <span className={styles.name}>{entry.name}</span>
               {summaryOf(entry.description) && <span className={styles.description}>{summaryOf(entry.description)}</span>}
               {entry.kind === "program" && <span className={styles.meta}>{podsNeeded(entry.peripherals, t)}</span>}
               {expert && (
                 <span className={styles.meta}>
                   <span>{t("programs.blocks", { count: entry.blocks })}</span>
                   <span className={styles.path}>{entry.path}</span>
+                </span>
+              )}
+              {problem?.(entry) && (
+                <span className={styles.chip} data-level="warn">
+                  {problem(entry)}
+                </span>
+              )}
+              {source === "pod" && !entry.inMenu && entry.kind === "program" && (
+                <span className={styles.chip} data-level="warn">
+                  {t("programs.notInMenu")}
                 </span>
               )}
               <Problems entry={entry} podFormat={podFormat} />

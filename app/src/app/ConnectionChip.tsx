@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { Loader, Unplug } from "lucide-react";
-import { usePodSession } from "../pod/session";
+import { setLabel, usePodSession } from "../pod/session";
 import { unsentChanges } from "../pod/sync";
 import { useSyncStates } from "../pod/syncActions";
 import { TRANSPORT_ICONS } from "./ConnectDialog";
@@ -21,7 +21,9 @@ export function ConnectionChip({ compact = false }: { compact?: boolean }) {
   const unsent = unsentChanges(useSyncStates()).length > 0;
   const busy = state === "connecting" || state === "reconnecting";
   const Icon = busy ? Loader : state === "disconnected" || !transport ? Unplug : TRANSPORT_ICONS[transport];
-  const label = t(`connection.${state}`) + (unsent ? ` · ${t("connection.unsent")}` : "");
+  // connected: the chip names the set (the state is in its colour and its accessible name)
+  const name = usePodSession((s) => (s.state === "connected" ? setLabel(s) : null));
+  const label = (name ? `${name} · ` : "") + t(`connection.${state}`) + (unsent ? ` · ${t("connection.unsent")}` : "");
   return (
     <button
       className={`${styles.chip} ${compact ? styles.compact : ""}`}
@@ -33,7 +35,7 @@ export function ConnectionChip({ compact = false }: { compact?: boolean }) {
     >
       <Icon size={16} aria-hidden className={busy ? styles.spin : undefined} />
       <span aria-live="polite" className={styles.label}>
-        {t(`connection.${state}`)}
+        {name ?? t(`connection.${state}`)}
       </span>
       {unsent && <span className={styles.dot} aria-hidden />}
     </button>
