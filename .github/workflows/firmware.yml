@@ -34,10 +34,11 @@ jobs:
             firmware/.pio
           key: pio-${{ hashFiles('firmware/platformio.ini', 'firmware/sdkconfig.NewBoard') }}
       - run: pip install platformio
-      # Release: sign with the release key (PEM in the secret). Otherwise sign_ota.py makes a throw-away test key.
+      # Release: sign with the release key (PEM in the secret). Push / PR runs never get the secret (inputs.release is unset),
+      # so sign_ota.py makes a throw-away test key and pods running a release reject those builds.
       - name: OTA signing key
         env:
-          OTA_SIGNING_KEY: ${{ secrets.OTA_SIGNING_KEY }}
+          OTA_SIGNING_KEY: ${{ inputs.release && secrets.OTA_SIGNING_KEY || '' }}
           RELEASE: ${{ inputs.release }}
         run: |
           if [ -n "$OTA_SIGNING_KEY" ]; then
