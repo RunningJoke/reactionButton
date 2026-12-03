@@ -1,7 +1,7 @@
 # Block builder UX – simple by default, everything reachable
 
 Implemented in P8 (AT-E1–E14 passed 2026-10-26). The step sheet and the step list were rebuilt in #88 around
-**Sprinkles** (German: Streusel; code id `behaviour`, `app/src/editor/behaviours.ts`): §3, §4 C–E, §5 and §7
+**Extras** (until #147: Sprinkles / Streusel; code id `behaviour` and `sprinkle` keys, `app/src/editor/behaviours.ts`): §3, §4 C–E, §5 and §7
 describe the result, AT-E15–E19 test it. Extends [spec.md §7](spec.md#7-editor). Clickable prototype:
 [prototypes/editor-flow.html](prototypes/editor-flow.html) (page fragment, opens in any browser; shows the P8 sheet).
 
@@ -70,6 +70,11 @@ it and opens Edit with the game settings panel (F) open. Everything else (pauses
 pattern) starts from the game's defaults and is changed in the panel afterwards.
 
 ### B. Guided wizard ("Start from a game")
+
+Since #147 (design review 2) there is one new-game flow: the chooser offers Quick game, Copy a game and Start empty.
+The Quick screen picks the game from compact cards (pod count preset from a connected set) and its **More options**
+continues with the same answers at question 3 (rounds and timing) below; the Ready screen shows the story first and
+the game keeps it as its `story` (en + de).
 One question per screen, Back / Next, prefilled, ≤ 6 screens:
 1. Game: solo, star, random pod (never twice), all at once (with red pods), duo; animated LED preview and
    the pod count. 2. Pods: stepper; games that need more are explained, not hidden. 3. Rounds and timing:
@@ -88,9 +93,11 @@ pattern (`setVariable RUNS +1`, `if RUNS >= MAX_LOOPS`). Both show as the same R
 ### C. Editor, simple view (default)
 Numbered step list in plain language (`editor/sentence.ts`), **one line per step**: number, category tile
 (icon, no coloured stripe), the sentence ("Light all LEDs green", "Wait 1–3 s (random)", "Wait for a press · max
-2 s · records time"). Simple facts (time limit, record) are part of the sentence. A **sliders badge with a count**
-shows only for advanced Sprinkles (`advancedCount`): long press, keep result, then go to…, average bar, countdown;
-time limit and record alone show none. Exits that leave the normal flow are **lines under the step**
+2 s · records time"). Simple facts (time limit, record) are part of the sentence. A **sliders chip "+n extras"**
+shows only for advanced Extras (`advancedCount`): long press, keep result, then go to…, average bar, countdown;
+time limit and record alone show none. Technical helpers are no steps (#147, simple view only): a zero wait that only starts a timer
+before a round (`StartCycle`) is a chip on the Repeat bracket ("Measures: Game time"), and the miss counter of "If too
+slow · Count a miss" lives in that exit line. The line above the list says "Ready to send to the pods" or names the first problem. Exits that leave the normal flow are **lines under the step**
 ("↳ If too slow · Count a miss", "↳ Then · step 1 · Light the central blue"; `editor/exits.ts` decides what is
 "normal": the exit goes where the main exit goes); tapping a line opens its target. Loops = "Repeat 12 rounds"
 bracket (from `repeat` or the `lib/loop` pattern, `editor/structure.ts`). No block names, port names or file
@@ -107,9 +114,11 @@ a row per exit "If yes → Step 5 · …" that opens the exit picker. 4. **Sprin
 `Sprinkles.tsx`): optional things as rows (icon, name, value, chevron); a row opens in place (one at a time) and
 shows only its settings and "Remove"; a Sprinkle without settings (Record reaction, Turn pods off afterwards)
 has no body and carries "Remove" on its row; a step that only partly matches shows a "Custom" row that points to
-expert mode. "+ Add sprinkle" opens a second page grouped **Rules / Measure / Flow** with a one-line description,
+expert mode. "+ Add extra" opens a second page grouped **Rules / Measure / Flow** with a one-line description,
 only what this block supports and does not have; what the pod's `programFormat` cannot run is greyed out with the
-reason. Two unused Sprinkles appear as plain suggestions ("Try + Time limit"). 5. **More options** (collapsed):
+reason; within a group the common Extras come first (Time limit, Record reaction). It is the only way to add one
+(#147 D2 removed the "Try + Time limit" suggestions). Row values name metrics and variables in words ("Last reaction
+time", not `LAST_REACTION`; #147 D1). 5. **More options** (collapsed):
 at most 3 entries, none of them owned by a Sprinkle (§5). 6. **Actions**: move up / down, duplicate, delete (undo
 toast). 7. **Expert** (expert mode): name, type, raw keys, a raw "go to" select per port, raw JSON.
 

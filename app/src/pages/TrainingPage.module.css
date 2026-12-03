@@ -30,96 +30,139 @@
   font-size: 14px;
 }
 
-/* ---- state header */
-.stateCard,
-.block {
+/* ---- hero: the puck in the state colour, the state in words (v2: one hero per screen, no card) */
+.hero {
   display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: var(--space-3);
   min-width: 0;
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-m);
-  background: var(--surface);
+  padding: var(--space-2) 0;
+  text-align: center;
 }
 
-.block {
-  flex-direction: column;
-  gap: var(--space-2);
+/* no game running: a smaller puck beside the text, the games list follows */
+.hero[data-idle] {
+  flex-direction: row;
+  gap: var(--space-4);
+  text-align: left;
+}
+
+.hero :global(.led-ring) {
+  flex: none;
+}
+
+.hero[data-tone="green"] :global(.led-ring) {
+  filter: drop-shadow(0 0 20px color-mix(in srgb, var(--led-green) 40%, transparent));
+}
+
+.hero[data-tone="blue"] :global(.led-ring) {
+  filter: drop-shadow(0 0 20px color-mix(in srgb, var(--led-blue) 40%, transparent));
+}
+
+.hero[data-tone="yellow"] :global(.led-ring) {
+  filter: drop-shadow(0 0 20px color-mix(in srgb, var(--led-yellow) 40%, transparent));
+}
+
+.hero[data-tone="error"] :global(.led-ring) {
+  filter: drop-shadow(0 0 20px color-mix(in srgb, var(--led-red) 40%, transparent));
 }
 
 .stateText {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: var(--space-1);
   min-width: 0;
 }
 
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 28px;
-  padding: 0 var(--space-3);
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--text-muted);
-}
-
-.pill[data-tone="green"] .dot {
-  background: var(--led-green);
-}
-
-.pill[data-tone="blue"] .dot {
-  background: var(--led-blue);
-}
-
-.pill[data-tone="yellow"] .dot {
-  background: var(--led-yellow);
-}
-
-.pill[data-tone="error"] .dot {
-  background: var(--error);
-}
-
-.game {
+.state {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 22px;
-  line-height: 1.2;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
   text-transform: none;
   letter-spacing: 0;
   color: var(--text);
   overflow-wrap: anywhere;
 }
 
-.now,
-.round {
+.now {
   margin: 0;
-  font-size: 15px;
-  color: var(--text);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-muted);
 }
 
-.round {
+/* a section without a box */
+.plain,
+.block,
+.score {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* desktop side column */
+.block {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+
+/* phone: the last round is the one panel of the screen */
+.score {
+  padding: var(--space-4);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+/* ---- no game running: the games in the pods' menu */
+.games {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gameRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 68px;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.gameRow > svg:last-child {
   color: var(--text-muted);
-  font-weight: 600;
+}
+
+.gameText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gameName {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
 .blockTitle {
   margin: 0;
-  font-size: 15px;
+  font-size: 13px;
+  font-weight: 600;
   text-transform: none;
   letter-spacing: 0;
-  color: var(--text);
+  color: var(--text-muted);
 }
 
 /* ---- athletes */
@@ -170,6 +213,7 @@
 .figures {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: var(--space-2) var(--space-6);
 }
 
@@ -183,15 +227,23 @@
 .figure {
   display: block;
   font-family: var(--font-display);
-  font-size: 44px;
+  font-size: 30px;
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--text);
 }
 
+.lead {
+  font-size: 60px;
+  line-height: 0.95;
+}
+
 .change {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
   margin: 0;
   font-size: 14px;
   font-weight: 600;
@@ -221,26 +273,35 @@
   cursor: pointer;
 }
 
-/* ---- variables */
+/* ---- variables: one row each, the label left, − value + right */
 .vars {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  gap: 0;
+}
+
+.vars .blockTitle {
+  padding-bottom: var(--space-2);
 }
 
 .field {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
 }
 
 .fieldLabel {
-  font-weight: 600;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-weight: 500;
   color: var(--text);
 }
 
 .stepper {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
@@ -250,9 +311,9 @@
   place-items: center;
   width: var(--touch);
   height: var(--touch);
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: var(--radius-m);
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--text);
   cursor: pointer;
 }
@@ -273,7 +334,7 @@
 }
 
 .changed {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--accent);
 }
@@ -381,6 +442,73 @@
   font-size: 11px;
   line-height: 1.2;
   color: var(--text-muted);
+}
+
+/* Phone: the controls and the tab bar are one dock (Layout squares the tab bar's top while [data-dock] is shown). */
+@media (max-width: 899px) {
+  .surface:has(.bar) {
+    padding-bottom: 76px;
+  }
+
+  .bar {
+    position: fixed;
+    z-index: 11;
+    left: var(--tabbar-gap);
+    right: var(--tabbar-gap);
+    bottom: calc(var(--tabbar-gap) + var(--tabbar-h) + env(safe-area-inset-bottom));
+    flex-direction: row;
+    gap: 6px;
+    padding: var(--space-2) var(--space-2) 6px;
+    border-bottom: 0;
+    border-radius: 26px 26px 0 0;
+    box-shadow: none;
+  }
+
+  .bar .button {
+    border-radius: 18px;
+  }
+
+  .bar svg {
+    flex: none;
+  }
+
+  .main {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    font-size: 16px;
+    line-height: 1.15;
+  }
+
+  .actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .actions .button {
+    flex-direction: column;
+    gap: 2px;
+    min-width: 60px;
+    min-height: 56px;
+    padding: 0 6px;
+    border: 0;
+    background: var(--surface-2);
+    font-size: 11px;
+  }
+
+  .actions .danger {
+    background: color-mix(in srgb, var(--error) 14%, transparent);
+  }
+
+  /* the caption stays for screen readers (aria-describedby) */
+  .caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* ---- not connected */

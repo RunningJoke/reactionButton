@@ -78,7 +78,7 @@ describe("training view", () => {
     expect(within(card).getByText("Changed – applied with Continue")).toBeTruthy();
     expect(pod.variables.get("MAX_LOOPS")).toBe(12);
 
-    fireEvent.click(within(card).getByRole("button", { name: "Continue with these values" }));
+    fireEvent.click(within(card).getByRole("button", { name: "Continue" }));
     await waitFor(() => expect(pod.variables.get("MAX_LOOPS")).toBe(14));
     await waitFor(() => expect(within(card).queryByText("Waiting for you")).toBeNull());
   });

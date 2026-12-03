@@ -56,9 +56,9 @@ describe("This set", () => {
   it("marks the connection chip while changes are not on the pods", async () => {
     await connectPod("simulated");
     inRouter(<ConnectionChip />);
-    await waitFor(() => expect(screen.getByRole("button", { name: "Connected" })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: /Connected$/ })).toBeTruthy());
     await reorderMenu();
-    await waitFor(() => expect(screen.getByRole("button", { name: "Connected · Changes not on the pods yet" })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: /Connected · Changes not on the pods yet$/ })).toBeTruthy());
   });
 });
 

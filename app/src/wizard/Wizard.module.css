@@ -455,14 +455,15 @@
 .swatches {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  /* 7 colours on one row at 360 px (#147 A7): the gap shrinks to 2 px before a swatch wraps */
+  gap: clamp(2px, calc((100% - 7 * var(--touch)) / 6), var(--space-2));
 }
 
 .swatchButton {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: var(--touch);
+  height: var(--touch);
   padding: 0;
   border: 2px solid transparent;
   border-radius: 50%;
@@ -615,4 +616,71 @@
   .switch::after {
     transition: none;
   }
+}
+
+/* New game: the game types as compact cards (#147 A3) */
+.compactCards {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.compactChoice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--touch);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.compactChoice[aria-checked="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* "More options": goes on into the guided questions with the same answers (#147 A2) */
+.moreOptions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--touch);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.moreOptions > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.moreOptions > span > span {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.moreOptions:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* a folded card (the pod-menu icon on the Ready screen, #147 A6) */
+details.card > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+  cursor: pointer;
 }

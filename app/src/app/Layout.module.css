@@ -84,6 +84,12 @@
   box-shadow: var(--floating-shadow);
 }
 
+/* a page's controls docked on the tab bar (Train): one floating block */
+.shell:has([data-dock]) .tabbar {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
 .navItem {
   display: flex;
   flex-direction: column;

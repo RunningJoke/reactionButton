@@ -15,7 +15,7 @@ function rowRect(this: HTMLElement) {
   return { top: i * ROW, bottom: i * ROW + ROW, left: 0, right: 0, width: 0, height: ROW, x: 0, y: i * ROW, toJSON() {} } as DOMRect;
 }
 
-const rowPaths = () => Array.from(document.querySelectorAll("ol li code")).map((c) => c.textContent);
+const rowPaths = () => Array.from(document.querySelectorAll<HTMLElement>("ol li")).map((li) => li.dataset.path);
 
 beforeEach(async () => {
   await i18n.changeLanguage("en");

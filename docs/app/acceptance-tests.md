@@ -138,6 +138,32 @@ mark "pass" only when the user reported it.
 | AT-D29 | desktop: **This set** with an unsent change; **Games on the pods** → tap a ring | the sync card with Send to pods sticks on the right; the menu pattern editor opens beside the list instead of a sheet; drag and arrows still work |
 | AT-D30 | desktop: **Send to pods** | centred dialog with a dimmed background; the checks count "1 of 1", never past the total |
 
+### Design review 2 – designing games (#147, [findings](design-review-2-games.md); step 1 quick wins; all "open")
+| ID | Steps | Expected |
+|---|---|---|
+| AT-D31 | Games → **+** | four ways, by outcome: Quick game, Answer a few questions, Copy a game, Start empty (de: Schnelles Spiel, Ein paar Fragen beantworten, Ein Spiel kopieren, Leer anfangen) |
+| AT-D32 | 360 px: guided step **Colours**, **Quick game**, a step sheet with a colour | all 7 colours on one row, each still a ≥ 44 px target; both themes |
+| AT-D33 | create a Quick game (pause 0.5–2 s) → **About** | Game settings read "0.5 s", "2 s" (no trailing zeros); no "Pods 4" row, the pods stand once under the title; Results still show "0.35 s" |
+| AT-D34 | connected: open a shipped game that is in the pod menu | "Game 9 in the pod menu" below Try / Edit, not between the settings and the buttons |
+| AT-D35 | my game → **Edit** → tap a press that records and keeps the result | the step card shows "+1 extra" instead of a bare number; the sheet's section is **Extras** (de: Extras); rows read "Reaction time" and "Last reaction time", never `reaction` or `LAST_REACTION` |
+| AT-D36 | same sheet: add an extra | one **Add extra** button, no "Try + …" row; the Add page lists Time limit first under Rules and Record reaction first under Measure; a step with nothing left to add shows no Add button |
+| AT-D37 | 360 px: **+** → Quick game, then Answer a few questions to "Your game is ready" | one back or close control per screen (no header ← next to the screen's own × / ←) |
+| AT-D38 | my copy of **Duo** → **Edit** | no "Go on right away" step: the list starts with the Repeat bracket, which shows "Measures: Game time"; the round's first step is step 1; expert mode still shows every block |
+| AT-D39 | same game: the press with "If too slow · Count a miss" | no extra step "Add 1 to Misses" under it; the miss is still counted in Try (Misses goes up after 5 s) |
+| AT-D40 | Edit: a valid game, then make it invalid (e.g. a jump to nothing in expert mode) | the line above the steps reads "Ready to send to the pods", then "1 problem: …" with the first problem; no step count |
+| AT-D41 | **Solo** (main pod only) → Add step | one line "This game uses only the main pod." with **Use more pods…**, which opens Game settings; pod cards say only "Needs pods besides the main pod" |
+| AT-D42 | Add step, both themes | cards show the category as an icon tile, no coloured top stripe |
+| AT-D43 | a press → Extras → Then go to… | the step itself is not offered; steps inside other steps' branches are not offered; a target that is already set stays listed and checked |
+| AT-D44 | Games → **New game** | three ways: Quick game (recommended), Copy a game, Start empty; no separate guided entry |
+| AT-D45 | Quick game at 360 px | the game types as compact cards with their pods (no drop-down); connected to a set with 3 pods: the pod count starts at 3 and says "Your set has 3 pods besides the main pod" |
+| AT-D46 | Quick game → **More options** → Next → Next → Build my game | goes on with the same answers at "Rounds and timing", then colours and measure; the Ready screen shows **What happens** first, then name and buttons; the menu pattern is folded at the end and shows no storage percentage |
+| AT-D47 | More options → Measure, with no time limit | "Count misses" can be turned on: it adds a 2 s time limit and says so |
+| AT-D48 | create a Quick game, open its **About** | What happens lists the numbered steps ("12 rounds, each one: 1. …"), in German too after switching the language |
+| AT-D49 | **Try** at 360 px | Run, Skip pause and Start over stay visible above the tab bar while scrolling |
+| AT-D50 | Start empty | the name field shows "My game n"; Create works without typing a name |
+| AT-D51 | Games at 360 px and 1200 px | every shipped game has a line about it in the app's language; Stern, Weiche and Dreizack start with "Back and forth: …"; German names stay |
+| AT-D52 | Games → My games header | "New game" button and one **Files** menu with Import, Export set, Import set; on desktop no floating + over the toast |
+
 ## O – Pod software on This set (#128, #129; fw 2.19 for the update; all "open" until the user reports them)
 | ID | Steps | Expected |
 |---|---|---|
@@ -197,5 +223,8 @@ mark "pass" only when the user reported it.
 | AT-L13–L17 | – | – | open (#87, specified, not built) |
 | AT-D1–D25 | 2026-11-03 | 2.17 | pass (P10, #106) |
 | AT-D26–D30 | – | – | open (#107 desktop layouts, for the user to test) |
+| AT-D31–D37 | – | – | open (#147 design review 2, step 1; branch `claude/platform-design-architecture-ldjgo5`, not merged) |
+| AT-D38–D43 | – | – | open (#147 step 2, same branch, not merged) |
+| AT-D44–D52 | – | – | open (#147 steps 3–4, same branch, not merged) |
 | AT-O1–O8 | – | – | open (#128 pod software on This set, for the user to test) |
 | AT-O9–O19 | – | – | open (#129 update from the app; O15–O18 need a real pod) |

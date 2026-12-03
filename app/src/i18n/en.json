@@ -240,7 +240,6 @@
     "missingInMenu": "{{path}} is in the menu but missing on the pod",
     "none": "No games.",
     "menuPattern": "Menu pattern",
-    "unchanged": "shipped",
     "notInMenu": "not in menu",
     "mainOnly": "Main pod only",
     "mainPlus_one": "Main pod + {{count}} pod",
@@ -257,9 +256,7 @@
     "warnings_other": "{{count}} warnings",
     "valid": "Valid",
     "mine": "My games",
-    "mineEmpty": "No games of your own yet. Create one with + or open a game and tap Edit.",
-    "fromPod": "copy from pod",
-    "fromShipped": "copy of shipped",
+    "mineEmpty": "No games of your own yet. Tap New game, or open a game and tap Edit.",
     "import": "Import",
     "importFailed": "{{file}} is not a game file.",
     "new": "New game",
@@ -269,6 +266,7 @@
     "create": "Create",
     "copyOf": "Copy of {{name}}",
     "namePlaceholder": "e.g. Sprint 4 pods",
+    "defaultName": "My game {{n}}",
     "deleteTitle": "Delete game?",
     "deleteText": "“{{name}}” ({{path}}) is deleted from this device. Games on the pod are not changed.",
     "delete": "Delete game",
@@ -395,11 +393,10 @@
       }
     },
     "sprinkle": {
-      "title": "Sprinkles",
-      "add": "Add sprinkle",
-      "addTitle": "Add a sprinkle",
+      "title": "Extras",
+      "add": "Add extra",
+      "addTitle": "Add an extra",
       "back": "Back",
-      "try": "Try",
       "remove": "Remove",
       "custom": "Custom",
       "customHint": "Set up in a way this view cannot change. Use expert mode to edit it.",
@@ -486,6 +483,13 @@
         "coach": "Coach may change while it waits"
       }
     },
+    "status": {
+      "ready": "Ready to send to the pods",
+      "problems_one": "1 problem: {{first}}",
+      "problems_other": "{{count}} problems, first: {{first}}",
+      "notes_one": "1 note: {{first}}",
+      "notes_other": "{{count}} notes, first: {{first}}"
+    },
     "step": {
       "viewSteps": "Steps",
       "viewBlocks": "Blocks",
@@ -512,13 +516,14 @@
       },
       "toStep": "step {{n}}",
       "nextRound": "next round",
+      "measures": "Measures: {{name}}",
       "startOver": "start again",
       "toRounds": "the rounds",
       "notConnected": "nothing (the game ends)",
       "goTo": "{{role}}: go to {{target}}",
       "records": "records time",
-      "advanced_one": "{{count}} advanced setting",
-      "advanced_other": "{{count}} advanced settings",
+      "advanced_one": "+{{count}} extra",
+      "advanced_other": "+{{count}} extras",
       "problems_one": "{{count}} problem",
       "problems_other": "{{count}} problems",
       "unsupported": "not supported by your pod",
@@ -799,6 +804,8 @@
       "showAll": "Show all"
     },
     "add": {
+      "podsHint": "This game uses only the main pod.",
+      "usePods": "Use more pods…",
       "group": {
         "light": "Light",
         "wait": "Wait",
@@ -891,7 +898,7 @@
         }
       },
       "reason": {
-        "noPods": "The game uses no pods. Set the number of pods in the game settings.",
+        "noPods": "Needs pods besides the main pod",
         "noMetric": "Nothing records a time yet. Turn on “Record reaction time” on a press first.",
         "needsFormat": "Your pod needs newer firmware for this step.",
         "unsupported": "Your pod cannot run this step.",
@@ -1219,7 +1226,7 @@
       "shipped": "comes with the app"
     },
     "status": {
-      "inMenu": "No. {{place}} on the pods",
+      "inMenu": "Game {{place}} in the pod menu",
       "notOnPods": "Not on the pods yet",
       "onPodsNotInMenu": "On the pods, but not in their game list"
     }
@@ -2044,6 +2051,7 @@
       "countMisses": "Count misses",
       "countMissesHint": "Adds 1 for: {{what}}",
       "countMissesOff": "Turn on a time limit first.",
+      "countMissesAddsLimit": "Turns on a time limit of 2 s: slower counts as a miss.",
       "missTooSlow": "too slow",
       "missRed": "red pod hit",
       "missFalseStart": "false start",
@@ -2066,12 +2074,12 @@
     },
     "chooser": {
       "question": "How do you want to start?",
-      "game": "Start from a game",
+      "game": "Answer a few questions",
       "gameLine": "Answer five questions. The app builds the game, you can try it right away.",
       "quick": "Quick game",
-      "quickLine": "One screen: pick the game, pods, rounds and colour. Change the rest later in the game settings.",
+      "quickLine": "Pick a game, pods, rounds and colour. More options if you want them.",
       "recommended": "Recommended",
-      "copy": "Copy one of my games",
+      "copy": "Copy a game",
       "copyLine": "Take one of your games or a shipped one and change it.",
       "empty": "Start empty",
       "emptyLine": "Build it block by block.",
@@ -2148,7 +2156,11 @@
     "game": "Game",
     "hint": "Everything else starts from the game's defaults. Change it any time in the game settings.",
     "create": "Create game",
-    "createAdjust": "Create and adjust"
+    "createAdjust": "Create, then adjust",
+    "fromSet_one": "Your set has {{count}} pod besides the main pod.",
+    "fromSet_other": "Your set has {{count}} pods besides the main pod.",
+    "more": "More options",
+    "moreLine": "Pause, time limit, colours, what to measure"
   },
   "switches": {
     "wholeGame": "For the whole game",

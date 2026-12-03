@@ -1,3 +1,4 @@
+import { useExpertMode } from "../editor/expertMode";
 import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, ArrowDown, ArrowUp, GripVertical, ListOrdered, Plus, X } from "lucide-react";
@@ -21,6 +22,8 @@ type Entry = { path: string; name: string; menu: MenuGroup[]; origin: Origin; te
 
 /** Order of the programs in the pod's menu (/programs.json) and their LED patterns (docs/app/spec.md §5). */
 export function MenuPage() {
+  // file path and origin are internal names: expert mode only (DESIGN.md, copy)
+  const [expert] = useExpertMode();
   const { t } = useTranslation();
   const { menu, saved } = useLocalMenu();
   const setMenu = useWorkspace((s) => s.setMenu);
@@ -166,6 +169,7 @@ export function MenuPage() {
               {entries.map((entry, i) => (
                 <li
                   key={entry.path}
+                  data-path={entry.path}
                   className={`${styles.row} ${drag?.from === i ? styles.dragging : ""}`}
                   style={rowStyle(i)}
                 >
@@ -195,9 +199,9 @@ export function MenuPage() {
                   <span className={styles.text}>
                     <span className={styles.name}>
                       {entry.name}
-                      {entry.origin !== "missing" && <span className={styles.tag}>{t(`menu.origin.${entry.origin}`)}</span>}
+                      {expert && entry.origin !== "missing" && <span className={styles.tag}>{t(`menu.origin.${entry.origin}`)}</span>}
                     </span>
-                    <code className={styles.path}>{entry.path}</code>
+                    {expert && <code className={styles.path}>{entry.path}</code>}
                     {entry.origin === "missing" && (
                       <span className={styles.warn}>
                         <AlertTriangle size={13} aria-hidden /> {t("pod.missingFile")}

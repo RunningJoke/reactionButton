@@ -47,6 +47,9 @@ cap down; 140 px for 1–2 pods, 116 px for 3–4, 96 px for more. List pucks 56
   from the header gear. The connection chip opens **This set** (`/set`, no tab) when connected, else the
   connection dialog. The menu (`/set/menu`) is linked from This set.
 - Sub-pages: back arrow to an explicit parent (never history); the parent tab stays highlighted.
+- The connection chip names the connected set (its colour and accessible name carry the state).
+- Phone: a page's controls dock on the tab bar as one floating block (Train: Continue, Repeat, Pause, Stop;
+  the bar carries `data-dock`, `Layout.module.css` squares the tab bar's top). Never a second floating bar.
 - Phone: header (title in the display font, connection chip, settings) + floating tab bar, 12 px above the
   bottom; `.main` keeps room for it; fixed elements (the + button) above it. Toasts at the top, except the
   "ready offline" notice, which sits at the bottom above the tab bar.
@@ -58,17 +61,22 @@ cap down; 140 px for 1–2 pods, 116 px for 3–4, 96 px for more. List pucks 56
   with CSS. Dialogs (`Modal`) are centred with a scrim from 600 px.
 
 ## Screens
-- **Train:** one live surface for the connected set. State header in the pod-light colours with the state in
-  words, athlete chips, last round result in big figures, value steppers (applied with Continue or Start),
-  Continue / Repeat / Pause / Stop in thumb reach. Not connected: the puck and a numbered connect guide.
-- **Games:** rows with name, description and pods needed. Chips only for problems, in words.
+- **Train:** one live surface for the connected set. The hero is the 128 px puck in the pod-light colour (game
+  and round inside the cap) with the state in 32 px words, no card. Athlete chips; the last round is the one
+  panel (average 60 px, best 30 px, change to the round before); value steppers as rows (applied with Continue
+  or Start); Continue / Repeat / Pause / Stop in the dock. No game running: the games in the pods' menu with
+  their light pattern. Not connected: the puck and a numbered connect guide.
+- **Games:** plain rows with hairlines: puck with the pod count, name in the display font, description, pods
+  needed. Chips only for problems, in words (not on the pods yet, not in the menu). Import and export sit
+  behind the ··· of "My games"; the + button carries its label.
 - **Game page** (`/games/game`): header (name, pods needed, origin, ··· menu) and a segmented control
   **About · Edit · Try**. Shipped games are read only: **Make my copy** instead of Edit. Edit has a bottom
   bar (Undo, Redo, Add step, Try) and shows problems as a banner. Try: tappable pods, the current step as a
   sentence, results in seconds, details collapsed, bottom bar Pause / Skip pause / Start over.
 - **Step sheets:** plain words and LED colour names with presets; locked steps say why; the footer has Done.
   Block names and ports only in expert mode.
-- **This set:** unsent changes in words with one **Send to pods**, battery per pod, Find, details collapsed,
+- **This set:** unsent changes in words with one **Send to pods**, the pods as plain rows with the battery in
+  words and as a bar, Find, details collapsed, menu rows show file path and origin in expert mode only,
   **Reset menu** as a danger action. The connection chip carries a dot while changes are unsent.
 - **Results:** athletes by last training; athlete page with trend, change and personal best; a training shows
   its summary first, then the rounds. A round left out is marked, with undo.
@@ -83,6 +91,8 @@ cap down; 140 px for 1–2 pods, 116 px for 3–4, 96 px for more. List pucks 56
 
 ## Layout rules
 - Mobile first: touch targets ≥ 44 px, no drag and drop needed, nothing cut off at 360 px.
+- One hero per screen and few boxes (v2): lists are plain rows divided by 1 px `--border` hairlines; a card is
+  for the one thing that must stand out, never a card inside a card.
 - Cards: `--surface`, 1 px `--border`, radius `--radius-m`–`--radius-l`; no coloured left stripes (use an icon tile).
 - One primary (filled `--accent`) button per view; others outlined or plain.
 

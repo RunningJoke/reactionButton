@@ -240,7 +240,6 @@
     "missingInMenu": "{{path}} steht im Menü, fehlt aber auf dem Pod",
     "none": "Keine Spiele.",
     "menuPattern": "Menümuster",
-    "unchanged": "mitgeliefert",
     "notInMenu": "nicht im Menü",
     "mainOnly": "Nur Zentrale",
     "mainPlus_one": "Zentrale + {{count}} Pod",
@@ -257,9 +256,7 @@
     "warnings_other": "{{count}} Hinweise",
     "valid": "Gültig",
     "mine": "Meine Spiele",
-    "mineEmpty": "Noch keine eigenen Spiele. Mit + neu anlegen oder ein Spiel öffnen und Bearbeiten tippen.",
-    "fromPod": "Kopie vom Pod",
-    "fromShipped": "Kopie mitgeliefert",
+    "mineEmpty": "Noch keine eigenen Spiele. Tippe auf Neues Spiel oder öffne ein Spiel und tippe auf Bearbeiten.",
     "import": "Importieren",
     "importFailed": "{{file}} ist keine Spieldatei.",
     "new": "Neues Spiel",
@@ -269,6 +266,7 @@
     "create": "Anlegen",
     "copyOf": "Kopie von {{name}}",
     "namePlaceholder": "z. B. Sprint 4 Pods",
+    "defaultName": "Mein Spiel {{n}}",
     "deleteTitle": "Spiel löschen?",
     "deleteText": "„{{name}}“ ({{path}}) wird auf diesem Gerät gelöscht. Spiele auf dem Pod bleiben unverändert.",
     "delete": "Spiel löschen",
@@ -395,11 +393,10 @@
       }
     },
     "sprinkle": {
-      "title": "Streusel",
-      "add": "Streusel hinzufügen",
-      "addTitle": "Streusel hinzufügen",
+      "title": "Extras",
+      "add": "Extra hinzufügen",
+      "addTitle": "Extra hinzufügen",
       "back": "Zurück",
-      "try": "Probiere",
       "remove": "Entfernen",
       "custom": "Eigene Einstellung",
       "customHint": "So eingerichtet, dass diese Ansicht es nicht ändern kann. Im Expertenmodus lässt es sich bearbeiten.",
@@ -486,6 +483,13 @@
         "coach": "Trainer darf ändern, während es wartet"
       }
     },
+    "status": {
+      "ready": "Bereit zum Hochladen auf die Pods",
+      "problems_one": "1 Problem: {{first}}",
+      "problems_other": "{{count}} Probleme, zuerst: {{first}}",
+      "notes_one": "1 Hinweis: {{first}}",
+      "notes_other": "{{count}} Hinweise, zuerst: {{first}}"
+    },
     "step": {
       "viewSteps": "Schritte",
       "viewBlocks": "Blöcke",
@@ -512,13 +516,14 @@
       },
       "toStep": "Schritt {{n}}",
       "nextRound": "nächste Runde",
+      "measures": "Misst: {{name}}",
       "startOver": "von vorn",
       "toRounds": "die Runden",
       "notConnected": "nichts (das Spiel endet)",
       "goTo": "{{role}}: weiter mit {{target}}",
       "records": "misst die Zeit",
-      "advanced_one": "{{count}} erweiterte Einstellung",
-      "advanced_other": "{{count}} erweiterte Einstellungen",
+      "advanced_one": "+{{count}} Extra",
+      "advanced_other": "+{{count}} Extras",
       "problems_one": "{{count}} Problem",
       "problems_other": "{{count}} Probleme",
       "unsupported": "kann dein Pod nicht",
@@ -799,6 +804,8 @@
       "showAll": "Alle anzeigen"
     },
     "add": {
+      "podsHint": "Dieses Spiel nutzt nur die Zentrale.",
+      "usePods": "Mehr Pods nutzen…",
       "group": {
         "light": "Licht",
         "wait": "Warten",
@@ -891,7 +898,7 @@
         }
       },
       "reason": {
-        "noPods": "Das Spiel nutzt keine Pods. Stelle die Anzahl der Pods in den Spieleinstellungen ein.",
+        "noPods": "Braucht Pods neben der Zentrale",
         "noMetric": "Noch nichts misst eine Zeit. Schalte zuerst bei einem Drücken „Reaktionszeit messen“ ein.",
         "needsFormat": "Dein Pod braucht für diesen Schritt eine neuere Firmware.",
         "unsupported": "Dein Pod kann diesen Schritt nicht ausführen.",
@@ -1219,7 +1226,7 @@
       "shipped": "gehört zur App"
     },
     "status": {
-      "inMenu": "Nr. {{place}} auf den Pods",
+      "inMenu": "Spiel {{place}} im Pod-Menü",
       "notOnPods": "Noch nicht auf den Pods",
       "onPodsNotInMenu": "Auf den Pods, aber nicht in deren Spielliste"
     }
@@ -2044,6 +2051,7 @@
       "countMisses": "Fehler zählen",
       "countMissesHint": "Zählt 1 für: {{what}}",
       "countMissesOff": "Schalte zuerst ein Zeitlimit ein.",
+      "countMissesAddsLimit": "Schaltet ein Zeitlimit von 2 s ein: langsamer zählt als verpasst.",
       "missTooSlow": "zu langsam",
       "missRed": "roter Pod getroffen",
       "missFalseStart": "Fehlstart",
@@ -2066,12 +2074,12 @@
     },
     "chooser": {
       "question": "Wie möchtest du anfangen?",
-      "game": "Mit einem Spiel anfangen",
+      "game": "Ein paar Fragen beantworten",
       "gameLine": "Beantworte fünf Fragen. Die App baut das Spiel, du kannst es gleich ausprobieren.",
       "quick": "Schnelles Spiel",
-      "quickLine": "Ein Bildschirm: Spiel, Pods, Runden und Farbe wählen. Den Rest änderst du später in den Spieleinstellungen.",
+      "quickLine": "Spiel, Pods, Runden und Farbe wählen. Mehr Optionen, wenn du willst.",
       "recommended": "Empfohlen",
-      "copy": "Eines meiner Spiele kopieren",
+      "copy": "Ein Spiel kopieren",
       "copyLine": "Nimm eines deiner Spiele oder ein mitgeliefertes und ändere es.",
       "empty": "Leer anfangen",
       "emptyLine": "Block für Block selbst bauen.",
@@ -2148,7 +2156,11 @@
     "game": "Spiel",
     "hint": "Alles andere startet mit den Voreinstellungen des Spiels. Du kannst es jederzeit in den Spieleinstellungen ändern.",
     "create": "Spiel erstellen",
-    "createAdjust": "Erstellen und anpassen"
+    "createAdjust": "Erstellen, dann anpassen",
+    "fromSet_one": "Dein Set hat {{count}} Pod neben der Zentrale.",
+    "fromSet_other": "Dein Set hat {{count}} Pods neben der Zentrale.",
+    "more": "Mehr Optionen",
+    "moreLine": "Pause, Zeitlimit, Farben, was gemessen wird"
   },
   "switches": {
     "wholeGame": "Für das ganze Spiel",
