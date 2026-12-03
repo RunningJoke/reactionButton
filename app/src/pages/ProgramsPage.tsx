@@ -5,6 +5,7 @@ import { AlertTriangle, BookLock, ChevronRight, CircleAlert, FileUp, FolderHeart
 import { PodIcon } from "../components/PodIcon";
 import { LedRing } from "../components/LedRing";
 import { useExpertMode } from "../editor/expertMode";
+import { storyOf } from "@reactpod/program-model";
 import { buildCatalog, type CatalogEntry } from "../programs/catalog";
 import { NewProgramModal, useTakenPaths } from "../programs/actions";
 import { olderPodNeeds, podsNeeded, summaryOf } from "../programs/requirements";
@@ -163,8 +164,13 @@ type ListProps = {
   problem?: (entry: CatalogEntry) => string | null;
 };
 
+/** One line about a game: the first sentence of its story in the app's language, else of its description (#147 E1). */
+function lineOf(entry: CatalogEntry, lang: string): string | undefined {
+  return summaryOf(storyOf({ story: entry.story }, lang)) ?? summaryOf(entry.description);
+}
+
 function EntryList({ entries, source, href, problem }: ListProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [expert] = useExpertMode();
   const podFormat = usePodSession((s) => (s.state === "connected" ? podProgramFormat(s.info) : undefined));
   if (entries.length === 0) return <p className={page.muted}>{t("programs.none")}</p>;
@@ -187,7 +193,7 @@ function EntryList({ entries, source, href, problem }: ListProps) {
             )}
             <span className={styles.text}>
               <span className={styles.name}>{entry.name}</span>
-              {summaryOf(entry.description) && <span className={styles.description}>{summaryOf(entry.description)}</span>}
+              {lineOf(entry, i18n.language) && <span className={styles.description}>{lineOf(entry, i18n.language)}</span>}
               {entry.kind === "program" && <span className={styles.meta}>{podsNeeded(entry.peripherals, t)}</span>}
               {expert && (
                 <span className={styles.meta}>
