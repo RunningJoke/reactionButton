@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_FILES } from "../defaults";
 import { MemoryResultStorage } from "../results/resultStore";
 import { useResults } from "../results/results";
+import { PodError } from "./protocol";
 import { SimulatedPod } from "./simulated/SimulatedPod";
 import { SimulatedTransport } from "./simulated/SimulatedTransport";
 import { connectPod, disconnectPod, DEMO_SETS, setLabel, usePodSession, usePodSessions } from "./session";
@@ -139,6 +140,21 @@ describe("pod sessions", () => {
     await settle(120);
     expect(link.reconnects).toBe(0);
     expect(usePodSessions.getState().entries).toHaveLength(0);
+  });
+
+  it("keeps the error of a failed connection until the next try (#150)", async () => {
+    const link = new FlakyLink(new SimulatedPod({ files: DEFAULT_FILES }));
+    link.send = async () => {
+      throw new PodError("timeout", "no response from the pod");
+    };
+    await connectPod("ble", { transport: link });
+    expect(usePodSessions.getState().entries).toHaveLength(0);
+    expect(usePodSession.getState().error?.code).toBe("timeout");
+
+    await connectPod("simulated");
+    expect(usePodSession.getState().state).toBe("connected");
+    await endAll();
+    expect(usePodSession.getState().error).toBeNull();
   });
 
   it("ends a session whose link drops when the transport cannot reconnect (serial, demo)", async () => {
