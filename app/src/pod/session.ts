@@ -400,16 +400,24 @@ function createSession(id: string): StoreApi<PodSession> {
           .entries.flatMap((e) => (e.store.getState().info ? [e.store.getState().info!.setId.toLowerCase()] : []));
         const t = options.transport ?? createTransport(kind, used);
         transport = t;
+        /** Ends the failed attempt. It leaves the list and the dialog shows IDLE: the error stays there until the next try (#150). */
+        const fail = () => {
+          const { error } = get();
+          forget();
+          if (!error) return;
+          console.warn("pod connection failed", error);
+          IDLE.setState({ error });
+        };
         try {
           await t.connect(); // shows the device chooser
         } catch (e) {
           set({ error: isUserCancel(e) ? null : toSessionError(e) });
-          forget();
+          fail();
           return;
         }
         offTransport = t.onDisconnect(() => lost());
         if (!(await attach(t, false))) {
-          forget();
+          fail();
           return;
         }
         await adoptSet();
@@ -496,6 +504,7 @@ function activeStore(): StoreApi<PodSession> {
  */
 export async function connectPod(kind: TransportKind, options: ConnectOptions = {}): Promise<void> {
   for (const entry of usePodSessions.getState().entries) await entry.store.getState().disconnect();
+  IDLE.setState({ error: null });
   const store = createSession(`s${nextSessionId++}`);
   const id = store.getState().id;
   usePodSessions.setState((s) => ({ entries: [...s.entries, { id, store }], activeId: id }));
