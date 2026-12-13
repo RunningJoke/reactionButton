@@ -47,9 +47,13 @@ namespace {
 
     class ResponseCallbacks : public NimBLECharacteristicCallbacks {
         void onSubscribe(NimBLECharacteristic* characteristic, ble_gap_conn_desc* desc, uint16_t subValue) override {
+            ESP_LOGI(TAG, "subscribe 0x%04x (2 = indications)", subValue);
             subscribed = subValue != 0;
         }
         void onStatus(NimBLECharacteristic* characteristic, Status s, int code) override {
+            if(s != SUCCESS_INDICATE) {
+                ESP_LOGW(TAG, "indication failed: status %d code %d", (int)s, code);
+            }
             indicateOk = (s == SUCCESS_INDICATE);
             xSemaphoreGive(indicateDone);
         }
@@ -63,9 +67,11 @@ namespace {
             subscribed = false;
             connectionCount++;
             linkUp = true;
+            ESP_LOGI(TAG, "connect, interval %u (1.25 ms)", desc->conn_itvl);
             NimBLEDevice::stopAdvertising();   // advertising is back after the disconnect
         }
         void onDisconnect(NimBLEServer* pServer, ble_gap_conn_desc* desc) override {
+            ESP_LOGI(TAG, "disconnect");
             linkUp = false;
             subscribed = false;
             connHandle = BLE_HS_CONN_HANDLE_NONE;
@@ -75,6 +81,7 @@ namespace {
             NimBLEDevice::startAdvertising();
         }
         void onMTUChange(uint16_t mtu, ble_gap_conn_desc* desc) override {
+            ESP_LOGI(TAG, "mtu %u", mtu);
             peerMtu = mtu;
         }
     };
@@ -247,9 +254,11 @@ void PhoneConfig::txTask(void* arg) {
 // NimBLE's indicate() returns at once and drops a second indication while one is outstanding,
 // so the confirmation (onStatus) is the flow control.
 void PhoneConfig::indicateLine(const std::string& out) {
-    size_t chunk = peerMtu > 3 ? peerMtu - 3 : 20;
+    // at most 244 bytes, one link-layer packet: Android phones negotiate MTU 517 but never confirm a 514-byte indication (#151)
+    size_t chunk = peerMtu > 3 ? std::min<size_t>(peerMtu - 3, 244) : 20;
     for(size_t pos = 0; pos < out.size(); pos += chunk) {
         if(!linkUp || !subscribed) {
+            ESP_LOGW(TAG, "line dropped: linkUp %d subscribed %d", (int)linkUp, (int)subscribed);
             return;
         }
         size_t n = std::min(chunk, out.size() - pos);

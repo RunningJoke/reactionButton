@@ -41,7 +41,7 @@ the central only (not synced) and advertised after the current connection ends.
 ## 3. Framing
 
 - One JSON object + `\n` per message (UTF-8, no newline inside). May be split over any number of writes /
-  indications; ≤ *MTU − 3* bytes per BLE write.
+  indications; ≤ *MTU − 3* bytes per BLE write. The pod indicates ≤ 244 bytes at a time (Android does not confirm larger ones, #151).
 - **One request at a time**: wait for the response. Max request 12288 bytes (`maxRequest`).
 - Optional `"id"` (any JSON) is echoed with `"op"`.
 - Success `{"op","id","ok":true,…}`, error `{"op","id","ok":false,"error":"<code>","message":"…"}`.
