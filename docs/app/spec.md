@@ -276,7 +276,9 @@ With the remembered last common CRC (`SyncState`):
     `status.ready.editable` (same shape as `status.waiting.editable`) as steppers, and **Start**. Start sends
     `setVariables` (only if changed), then `start`. The app never sends `select`: the program is picked on the pod.
   - **Waiting:** **Continue / Repeat / Stop** (`command`) and one stepper per `status.waiting.editable`
-    variable (`setVariables`, range checked before sending). **Pause / Resume** in RUN or during a phone pause.
+    variable (`setVariables`, range checked before sending). The value between − and + is a text field too:
+    typed on Enter or when it loses focus, times in seconds (`,` or `.`), clamped to min … max, invalid text
+    restores the value. **Pause / Resume** in RUN or during a phone pause.
     Disconnect.
   - **Queue (#87):** Continue / Repeat / Stop pressed while no communicate block waits are held by the app as
     one pending command (a newer press replaces it). The card shows *Queued: Continue* with *Cancel*. It is

@@ -1909,6 +1909,7 @@
       "title": "Werte für die nächste Runde",
       "less": "Weniger: {{name}}",
       "more": "Mehr: {{name}}",
+      "inSeconds": "{{name}} in Sekunden",
       "changedContinue": "Geändert – gilt mit Weiter",
       "changedStart": "Geändert – gilt mit Start"
     },

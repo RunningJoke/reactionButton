@@ -1909,6 +1909,7 @@
       "title": "Values for the next round",
       "less": "Less: {{name}}",
       "more": "More: {{name}}",
+      "inSeconds": "{{name}} in seconds",
       "changedContinue": "Changed – applied with Continue",
       "changedStart": "Changed – applied with Start"
     },

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import i18next from "i18next";
 import en from "../i18n/en.json";
 import de from "../i18n/de.json";
-import { isMsSetting, labelOf, settingLabel, settingRange, stepSetting, tweakableSettings } from "./settingLabels";
+import { isMsSetting, labelOf, parseSettingInput, settingLabel, settingRange, stepSetting, tweakableSettings } from "./settingLabels";
 import { VARS } from "../wizard/generate";
 
 const i18n = i18next.createInstance();
@@ -84,5 +84,28 @@ describe("setting labels", () => {
     }
     expect(settingLabel("ROUNDS", i18n.t).label).toBe("Runden");
     await i18n.changeLanguage("en");
+  });
+});
+
+describe("parseSettingInput", () => {
+  it("reads times in seconds with either decimal separator", () => {
+    expect(parseSettingInput("1", true, 0, 60000)).toBe(1000);
+    expect(parseSettingInput("1,5", true, 0, 60000)).toBe(1500);
+    expect(parseSettingInput(" 0.25 s ", true, 0, 60000)).toBe(250);
+    expect(parseSettingInput(".5", true, 0, 60000)).toBe(500);
+  });
+
+  it("reads counts as whole numbers", () => {
+    expect(parseSettingInput("1000", false, 0, 9999)).toBe(1000);
+    expect(parseSettingInput("2.6", false, 0, 9999)).toBe(3);
+  });
+
+  it("clamps to the range", () => {
+    expect(parseSettingInput("99", true, 500, 5000)).toBe(5000);
+    expect(parseSettingInput("-3", false, 1, 50)).toBe(1);
+  });
+
+  it("rejects text that is not a number", () => {
+    for (const text of ["", "abc", "1.2.3", "1e3", "-"]) expect(parseSettingInput(text, true, 0, 60000)).toBeUndefined();
   });
 });

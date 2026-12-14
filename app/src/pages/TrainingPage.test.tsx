@@ -71,10 +71,10 @@ describe("training view", () => {
     expect(within(card).queryByRole("button", { name: /Disconnect/ })).toBeNull();
 
     // the stepper changes the draft only; nothing is sent yet
-    expect(within(card).getByText("12", { selector: "output" })).toBeTruthy();
+    expect((within(card).getByRole("textbox", { name: "Rounds" }) as HTMLInputElement).value).toBe("12");
     fireEvent.click(within(card).getByRole("button", { name: "More: Rounds" }));
     fireEvent.click(within(card).getByRole("button", { name: "More: Rounds" }));
-    expect(within(card).getByText("14", { selector: "output" })).toBeTruthy();
+    expect((within(card).getByRole("textbox", { name: "Rounds" }) as HTMLInputElement).value).toBe("14");
     expect(within(card).getByText("Changed – applied with Continue")).toBeTruthy();
     expect(pod.variables.get("MAX_LOOPS")).toBe(12);
 
@@ -91,9 +91,34 @@ describe("training view", () => {
     const card = screen.getByRole("article");
     const more = await waitFor(() => within(card).getByRole("button", { name: "More: Rounds" }) as HTMLButtonElement);
     for (let i = 0; i < 60; i++) if (!more.disabled) fireEvent.click(more);
-    expect(within(card).getByText("50", { selector: "output" })).toBeTruthy();
+    expect((within(card).getByRole("textbox", { name: "Rounds" }) as HTMLInputElement).value).toBe("50");
     expect(more.disabled).toBe(true);
     expect(pod.variables.get("MAX_LOOPS")).toBe(12);
+  });
+
+  it("takes a typed value, clamped to the range, and sends it with Continue", async () => {
+    await connectPod("simulated");
+    const pod = podOf(0);
+    pod.emitSampleReport(() => 0.5);
+    renderPage();
+    const card = screen.getByRole("article");
+    const input = (await waitFor(() => within(card).getByRole("textbox", { name: "Rounds" }))) as HTMLInputElement;
+
+    // invalid text restores the value
+    fireEvent.change(input, { target: { value: "abc" } });
+    fireEvent.blur(input);
+    expect(input.value).toBe("12");
+
+    // a value beyond max is clamped; Enter applies it
+    fireEvent.change(input, { target: { value: "500" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    fireEvent.blur(input);
+    expect(input.value).toBe("50");
+    expect(within(card).getByText("Changed – applied with Continue")).toBeTruthy();
+    expect(pod.variables.get("MAX_LOOPS")).toBe(12);
+
+    fireEvent.click(within(card).getByRole("button", { name: "Continue" }));
+    await waitFor(() => expect(pod.variables.get("MAX_LOOPS")).toBe(50));
   });
 
   it("changes the controls with the state: nothing in the menu, Start when ready, Resume when paused", async () => {

@@ -163,6 +163,7 @@ mark "pass" only when the user reported it.
 | AT-D50 | Start empty | the name field shows "My game n"; Create works without typing a name |
 | AT-D51 | Games at 360 px and 1200 px | every shipped game has a line about it in the app's language; Stern, Weiche and Dreizack start with "Back and forth: …"; German names stay |
 | AT-D52 | Games → My games header | "New game" button and one **Files** menu with Import, Export set, Import set; on desktop no floating + over the toast |
+| AT-D53 | waiting at a communicate block: tap the value of a time, type `1` (or `1,5`), tap elsewhere; then type `999` and `abc` | the field shows the typed value in seconds, "Changed – applied with Continue"; `999` becomes the maximum, `abc` restores the value; Continue applies it |
 
 ## O – Pod software on This set (#128, #129; fw 2.19 for the update; all "open" until the user reports them)
 | ID | Steps | Expected |
@@ -226,5 +227,6 @@ mark "pass" only when the user reported it.
 | AT-D31–D37 | – | – | open (#147 design review 2, step 1; branch `claude/platform-design-architecture-ldjgo5`, not merged) |
 | AT-D38–D43 | – | – | open (#147 step 2, same branch, not merged) |
 | AT-D44–D52 | – | – | open (#147 steps 3–4, same branch, not merged) |
+| AT-D53 | – | – | open (typed values in the training steppers, for the user to test) |
 | AT-O1–O8 | – | – | open (#128 pod software on This set, for the user to test) |
 | AT-O9–O19 | – | – | open (#129 update from the app; O15–O18 need a real pod) |

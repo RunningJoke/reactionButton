@@ -16,7 +16,7 @@ import { sendAthlete, sendCommand, sendPause, sendResume, sendStart, sendVariabl
 import { reportsOfSession, useResults } from "../results/results";
 import type { StoredReport, TrainingSession } from "../results/report";
 import { athleteProgress, formatMs, summarizeValues } from "../results/stats";
-import { isMsSetting, labelOf } from "../editor/settingLabels";
+import { isMsSetting, labelOf, parseSettingInput } from "../editor/settingLabels";
 import { buildCatalog } from "../programs/catalog";
 import { podsNeeded } from "../programs/requirements";
 import { useProgramSource, validateOptionsOf, viewUrl } from "../programs/sources";
@@ -560,7 +560,42 @@ function AthleteProgress({ sessions, reports }: { sessions: readonly TrainingSes
   );
 }
 
-/** One editable variable as − value +(times in 0.1 s steps, counts in 1); the new value is sent with Continue / Start. */
+/** The value of a stepper as a text field: times in seconds, applied on Enter or when it loses focus; Escape or invalid text restores the value. */
+function ValueInput({ value, secs, min, max, label, disabled, onChange }: { value: number; secs: boolean; min: number; max: number; label: string; disabled: boolean; onChange: (n: number) => void }) {
+  const { t, i18n } = useTranslation();
+  const shown = secs ? new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2, useGrouping: false }).format(value / 1000) : String(value);
+  const [text, setText] = useState(shown);
+  useEffect(() => setText(shown), [shown]);
+  const commit = () => {
+    const n = parseSettingInput(text, secs, min, max);
+    if (n === undefined || n === value) setText(shown);
+    else onChange(n);
+  };
+  return (
+    <span className={view.valueBox}>
+      <input
+        className={view.value}
+        type="text"
+        inputMode={secs ? "decimal" : "numeric"}
+        enterKeyHint="done"
+        autoComplete="off"
+        value={text}
+        disabled={disabled}
+        aria-label={secs ? t("training.vars.inSeconds", { name: label }) : label}
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.currentTarget.blur();
+          if (e.key === "Escape") setText(shown);
+        }}
+      />
+      {secs && <span className={view.unit} aria-hidden>s</span>}
+    </span>
+  );
+}
+
+/** One editable variable as − value + (times in 0.1 s steps, counts in 1), the value typed in too; the new value is sent with Continue / Start. */
 function Stepper({
   name,
   min,
@@ -580,7 +615,7 @@ function Stepper({
   disabled: boolean;
   onChange: (n: number) => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const secs = isMsSetting(name);
   const step = secs ? 100 : 1;
   const label = labelOf(name, t);
@@ -597,9 +632,7 @@ function Stepper({
         <button className={view.step} disabled={disabled || value <= min} aria-label={t("training.vars.less", { name: label })} onClick={() => set(value - step)}>
           <Minus size={20} aria-hidden />
         </button>
-        <output className={view.value} aria-live="polite">
-          {secs ? formatMs(value, i18n.language) : value}
-        </output>
+        <ValueInput value={value} secs={secs} min={min} max={max} label={label} disabled={disabled} onChange={set} />
         <button className={view.step} disabled={disabled || value >= max} aria-label={t("training.vars.more", { name: label })} onClick={() => set(value + step)}>
           <Plus size={20} aria-hidden />
         </button>

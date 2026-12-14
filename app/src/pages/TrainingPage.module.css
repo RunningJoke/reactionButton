@@ -323,14 +323,40 @@
   cursor: not-allowed;
 }
 
+.valueBox {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
 .value {
-  min-width: 4.5ch;
+  width: 5.5ch;
+  height: var(--touch);
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--bg);
   text-align: center;
   font-family: var(--font-display);
   font-size: 26px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--text);
+}
+
+.value:focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-soft);
+}
+
+.value:disabled {
+  opacity: 0.6;
+}
+
+.unit {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 .changed {

@@ -117,3 +117,15 @@ export function stepSetting(value: number, range: SettingRange, direction: 1 | -
   const next = onGrid ? Math.round(value / step) * step + direction * step : direction > 0 ? Math.ceil(value / step) * step : Math.floor(value / step) * step;
   return Math.min(max, Math.max(min, next));
 }
+
+/**
+ * A value typed for a setting, in stored units: times in seconds ("1.5", "1,5" → 1500 ms), everything
+ * else as a whole number. Clamped to min … max; `undefined` for text that is not a number.
+ */
+export function parseSettingInput(text: string, seconds: boolean, min: number, max: number): number | undefined {
+  const clean = text.trim().replace(/\s*s$/i, "").replace(",", ".");
+  if (!/^-?(\d+\.?\d*|\.\d+)$/.test(clean)) return undefined;
+  const n = Number(clean);
+  const stored = seconds ? Math.round(n * 1000) : Math.round(n);
+  return Math.min(max, Math.max(min, stored));
+}
