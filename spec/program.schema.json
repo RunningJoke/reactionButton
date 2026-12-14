@@ -344,6 +344,12 @@
         "countdownTotalMs": {
           "$ref": "#/$defs/value"
         },
+        "yellowAtMs": {
+          "$ref": "#/$defs/value"
+        },
+        "redAtMs": {
+          "$ref": "#/$defs/value"
+        },
         "timerStart": {
           "type": "string",
           "minLength": 1,
@@ -407,6 +413,12 @@
           "description": "default: \"green\""
         },
         "countdownTotalMs": {
+          "$ref": "#/$defs/value"
+        },
+        "yellowAtMs": {
+          "$ref": "#/$defs/value"
+        },
+        "redAtMs": {
           "$ref": "#/$defs/value"
         },
         "record": {
@@ -610,6 +622,12 @@
         "countdownTotalMs": {
           "$ref": "#/$defs/value"
         },
+        "yellowAtMs": {
+          "$ref": "#/$defs/value"
+        },
+        "redAtMs": {
+          "$ref": "#/$defs/value"
+        },
         "record": {
           "type": "string",
           "minLength": 1,
@@ -692,6 +710,12 @@
         "countdownColor": {
           "$ref": "#/$defs/namedColor",
           "description": "default: \"red\""
+        },
+        "yellowAtMs": {
+          "$ref": "#/$defs/value"
+        },
+        "redAtMs": {
+          "$ref": "#/$defs/value"
         },
         "record": {
           "type": "string",
@@ -932,6 +956,12 @@
           "type": "boolean",
           "description": "default: false"
         },
+        "yellowAtMs": {
+          "$ref": "#/$defs/value"
+        },
+        "redAtMs": {
+          "$ref": "#/$defs/value"
+        },
         "timerStart": {
           "type": "string",
           "minLength": 1,
@@ -1026,6 +1056,12 @@
         "countdownColor": {
           "$ref": "#/$defs/namedColor",
           "description": "default: \"red\""
+        },
+        "yellowAtMs": {
+          "$ref": "#/$defs/value"
+        },
+        "redAtMs": {
+          "$ref": "#/$defs/value"
         },
         "record": {
           "type": "string",
@@ -1143,6 +1179,12 @@
           "$ref": "#/$defs/namedColor",
           "description": "default: \"red\""
         },
+        "yellowAtMs": {
+          "$ref": "#/$defs/value"
+        },
+        "redAtMs": {
+          "$ref": "#/$defs/value"
+        },
         "storeA": {
           "$ref": "#/$defs/variableName"
         },
@@ -1259,6 +1301,12 @@
         "countdownColor": {
           "$ref": "#/$defs/namedColor",
           "description": "default: \"red\""
+        },
+        "yellowAtMs": {
+          "$ref": "#/$defs/value"
+        },
+        "redAtMs": {
+          "$ref": "#/$defs/value"
         },
         "record": {
           "type": "string",

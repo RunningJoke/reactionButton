@@ -167,6 +167,18 @@ class Validator:
         for field in values:
             if field in block and not isinstance(block[field], (int, str)):
                 self.error(where, f"'{field}' must be a number or a variable name")
+        # programFormat 7: switch points of a trafficLight (effect block and countdowns, programs.md 7.12)
+        for field in ("yellowAtMs", "redAtMs"):
+            if field not in block:
+                continue
+            if btype != "effect" and btype not in COUNTDOWN_FIELDS:
+                self.error(where, f"'{field}' is only valid on effect and on blocks with a countdown")
+            elif not isinstance(block[field], (int, str)) or isinstance(block[field], bool):
+                self.error(where, f"'{field}' must be a number or a variable name")
+        yellow, red = block.get("yellowAtMs"), block.get("redAtMs")
+        if (isinstance(yellow, int) and isinstance(red, int) and not isinstance(yellow, bool)
+                and not isinstance(red, bool) and red > yellow):
+            self.error(where, f"'redAtMs' ({red}) must not be larger than 'yellowAtMs' ({yellow}): red comes after yellow")
         for field in colors:
             if field in block and not is_color(block[field]):
                 self.error(where, f"invalid colour in '{field}'")

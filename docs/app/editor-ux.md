@@ -124,7 +124,7 @@ toast). 7. **Expert** (expert mode): name, type, raw keys, a raw "go to" select 
 
 | Sprinkle | Owns | Blocks | Exit |
 |---|---|---|---|
-| Time limit | `timeoutMs`, `minTimeoutMs`+`maxTimeoutMs`, `maxHoldMs`, countdown fields (a pause or game has its own *Countdown* row; pause, press and pod press: switch *Count down from a longer time* = `countdownTotalMs`, format 7) | button, remotePress, remoteMultiPress, charge, release, communicate | `timeout` |
+| Time limit | `timeoutMs`, `minTimeoutMs`+`maxTimeoutMs`, `maxHoldMs`, countdown fields (a pause or game has its own *Countdown* row; pause, press and pod press: switch *Count down from a longer time* = `countdownTotalMs`, format 7; traffic light: switch *Choose when it turns yellow and red* = `yellowAtMs` / `redAtMs`, format 7) | button, remotePress, remoteMultiPress, charge, release, communicate | `timeout` |
 | Red pods | `avoid`, `avoidColor`, or `mode: avoid` | remotePress, remoteMultiPress | `avoidHit` |
 | Long press | `shortMs` | button | `short`, `long` |
 | Catch early presses | the pause becomes the button with a random time of `solo.json` | delay | `pressed` |
@@ -210,7 +210,7 @@ removed.
 | `if` | `left`, `op` in words ("is at least"), `right`; exits `true`, `false` | Stopwatch | – | raw op |
 | `summary` | average / best / worst / count (each creates its `store…` variable) | Show average bar `show`, `targetMs`, `showMs`; Stopwatch | – | `metric` (+ read-only "of: reaction"), `reset` |
 | `repeat` | `count`; exits `body`, `done` | Stopwatch | – | `storeIndex` |
-| `effect` | `target`, `effect`, `color`, `durationMs`, `periodMs` ("Cycle time", blink / pulse / spin), `wait` | Turn pods off afterwards (pods as target); Stopwatch; Then go to | `color2`, `brightness`, `leds` | `syncStartMs` |
+| `effect` | `target`, `effect`, `color`, `durationMs`, `periodMs` ("Cycle time", blink / pulse / spin), `wait` | Turn pods off afterwards (pods as target); Stopwatch; Then go to | `color2`, `brightness`, `leds`; traffic light: `yellowAtMs`, `redAtMs` (format 7) | `syncStartMs` |
 | `charge` | `pod`, `maxMs`, `style`, `color`, `mode`; exits `early`, `full` | Time limit; Hold first `onsetMs`; Drains over time `decayMs` (accumulate); Record; Keep result `storeAs`, `storePercent`; Turn pods off afterwards | `color2` when colour shift shows it above | |
 | `release` | `mode`, `pod`, `holdColor`, `goColor`, `goMs` or `minGoMs`+`maxGoMs` (signal); exit `falseStart` (signal) | Time limit `maxHoldMs` (trigger) / `timeoutMs` (signal); Hold first `holdTimeoutMs`, `noHold`; Record (signal); Keep result `storeAs`; Turn pods off afterwards | – | `heldColor`, `allowHeld` |
 | `toggle` | `colors`, `start`, `durationMs` or `minDurationMs`+`maxDurationMs`; exits `allA`, `allB`; *Countdown* row | Keep result (five `store…`); Central takes part; Turn pods off afterwards | `cooldownMs`, `pods` | `syncStartMs` |

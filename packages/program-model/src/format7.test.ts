@@ -37,3 +37,30 @@ describe("program format 7 (countdown part-way, #156)", () => {
     expect(codes(issues, "warning")).toContain("fieldNeedsFormat");
   });
 });
+
+describe("program format 7 (trafficLight switch points, #157)", () => {
+  const effect = (fields: Record<string, unknown>, format?: number) =>
+    validate([{ name: "E", type: "effect", effect: "trafficLight", durationMs: 30000, next: "L", ...fields }, LED], format, { RED: 3000 });
+
+  it("programFormatOf: yellowAtMs / redAtMs need 7", () => {
+    expect(programFormatOf({ blocks: [{ name: "E", type: "effect", effect: "trafficLight", durationMs: 1000 }] })).toBe(3);
+    expect(programFormatOf({ blocks: [{ name: "E", type: "effect", effect: "trafficLight", durationMs: 1000, redAtMs: 200 }] })).toBe(7);
+    expect(programFormatOf({ blocks: [{ name: "B", type: "button", timeoutMs: 1000, countdown: "trafficLight", yellowAtMs: 500 }] })).toBe(7);
+  });
+
+  it("accepts numbers and variables, red not before yellow", () => {
+    expect(codes(effect({ yellowAtMs: 10000, redAtMs: "RED" }, 7), "error")).toEqual([]);
+    expect(codes(effect({ yellowAtMs: 10000, redAtMs: 10000 }, 7), "error")).toEqual([]);
+    expect(codes(effect({ redAtMs: 3000 }, 7), "error")).toEqual([]);
+  });
+
+  it("rejects red before yellow (two numbers)", () => {
+    expect(codes(effect({ yellowAtMs: 3000, redAtMs: 10000 }, 7), "error")).toEqual(["trafficLightOrder"]);
+  });
+
+  it("an older pod shows thirds: a warning", () => {
+    const issues = effect({ yellowAtMs: 10000 }, 6);
+    expect(codes(issues, "error")).toEqual([]);
+    expect(codes(issues, "warning")).toContain("fieldNeedsFormat");
+  });
+});

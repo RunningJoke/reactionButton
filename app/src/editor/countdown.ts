@@ -13,7 +13,10 @@ export const COUNTDOWN_STYLES = ["drain", "fill", "dim", "colorShift", "trafficL
 export type CountdownStyle = (typeof COUNTDOWN_STYLES)[number];
 
 /** The fields a countdown owns; they all go when it is switched off or the time limit is. */
-export const COUNTDOWN_FIELDS = ["countdown", "countdownColor", "countdownFrom", "countdownTarget", "countdownTotalMs"] as const;
+export const COUNTDOWN_FIELDS = ["countdown", "countdownColor", "countdownFrom", "countdownTarget", "countdownTotalMs", "yellowAtMs", "redAtMs"] as const;
+
+/** Switch points of a traffic light (`yellowAtMs`, `redAtMs`, program format 7, #157): remaining times. */
+export const TRAFFIC_LIGHT_FIELDS = ["yellowAtMs", "redAtMs"] as const;
 
 /** Steps whose countdown can start part-way (`countdownTotalMs`, program format 7, #156). */
 export const COUNTDOWN_TOTAL_TYPES: readonly string[] = ["delay", "button", "remotePress"];
@@ -63,7 +66,27 @@ export function setCountdown(doc: ProgramJson, name: string, style: CountdownSty
     return next;
   }
   next = setBlockField(next, name, "countdown", style);
-  // the end colour belongs to `colorShift` only
+  // the end colour belongs to `colorShift` only, the switch points to `trafficLight`
   if (style !== "colorShift" && block.countdownColor !== undefined) next = setBlockField(next, name, "countdownColor", undefined);
+  if (style !== "trafficLight") for (const f of TRAFFIC_LIGHT_FIELDS) if (block[f] !== undefined) next = setBlockField(next, name, f, undefined);
+  return next;
+}
+
+/**
+ * Switch points a new "own switch points" switch starts with: 2/3 and 1/3 of the step's fixed time (the
+ * firmware default), else 60 s and 10 s (a chess clock with the time in a setting).
+ */
+export function defaultTrafficLight(block: Block): { yellowAtMs: number; redAtMs: number } {
+  const time = [block.countdownTotalMs, block.timeoutMs, block.ms, block.durationMs].find((t): t is number => typeof t === "number" && t > 0);
+  return time === undefined ? { yellowAtMs: 60_000, redAtMs: 10_000 } : { yellowAtMs: Math.round((time * 2) / 3), redAtMs: Math.round(time / 3) };
+}
+
+/** Own switch points on (the defaults above) or off (thirds): both fields in one change. */
+export function setTrafficLight(doc: ProgramJson, name: string, on: boolean): ProgramJson {
+  const block = ownBlocks(doc).find((b) => b.name === name);
+  if (!block) return doc;
+  const points = defaultTrafficLight(block);
+  let next = doc;
+  for (const f of TRAFFIC_LIGHT_FIELDS) next = setBlockField(next, name, f, on ? points[f] : undefined);
   return next;
 }

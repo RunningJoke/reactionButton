@@ -961,7 +961,11 @@
         "from": "Startfarbe",
         "total": "Von einer längeren Zeit herunterzählen",
         "totalHint": "Für eine Schachuhr: Der Ring steht für die ganze Zeit und beginnt nur mit dem Teil, der noch übrig ist.",
-        "totalTime": "Ganze Zeit"
+        "totalTime": "Ganze Zeit",
+        "switchPoints": "Wählen, wann es gelb und rot wird",
+        "switchPointsHint": "Die Zeiten sind die Restzeit. Aus: Grün, Gelb und Rot je ein Drittel.",
+        "yellowAt": "Gelb bei",
+        "redAt": "Rot bei"
       },
       "holdLimit": "Längstes Halten",
       "holdLimitOn": "Zu lang nach {{time}}"
@@ -1157,6 +1161,7 @@
     "maxMsTooSmall": "Die Zeit für eine volle Ladung muss mindestens {{min}} ms betragen",
     "countdownTargetNotDelay": "Nur eine Pause kann wählen, wo der Countdown angezeigt wird",
     "countdownNotSupported": "Nur Pausen, Drücken, Halten, Rennen und Dominations-Spiele können einen Countdown zeigen",
+    "trafficLightOrder": "Rot bei {{red}} ms Rest käme vor Gelb bei {{yellow}} ms Rest: Rot braucht die kleinere Zeit",
     "colorsNotTwo": "Wähle genau zwei Teamfarben (rot, grün, blau, gelb, magenta, cyan oder weiß)",
     "toggleNeedsDuration": "Lege die Spieldauer fest: eine feste Zeit oder eine kürzeste und eine längste Zeit",
     "toggleDurationBothForms": "Nimm entweder eine feste Spieldauer oder eine kürzeste und eine längste, nicht beides",
@@ -1530,6 +1535,12 @@
     },
     "countdownTotalMs": {
       "label": "Ganze Zeit des Countdowns"
+    },
+    "yellowAtMs": {
+      "label": "Gelb bei Restzeit"
+    },
+    "redAtMs": {
+      "label": "Rot bei Restzeit"
     },
     "style": {
       "label": "Stil",

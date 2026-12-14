@@ -409,10 +409,11 @@ void LEDManager::renderEffect(int64_t nowUs)
             }
             case EffectId::TRAFFIC_LIGHT:
             {
-                uint32_t third = finished ? 2 : (uint32_t)((uint64_t)elapsedMs * 3 / e.durationMs);
+                // thirds, or the switch points of yellowAtMs / redAtMs (EFFECT_FLAG_THRESHOLDS)
+                uint8_t phase = finished ? 2 : Protocol::trafficLightPhase(e, elapsedMs);
                 ColorSet light = {0, 0, 0};
-                LEDManager::colorOf(third == 0 ? Protocol::Color::GREEN
-                                    : third == 1 ? Protocol::Color::YELLOW : Protocol::Color::RED, light);
+                LEDManager::colorOf(phase == 0 ? Protocol::Color::GREEN
+                                    : phase == 1 ? Protocol::Color::YELLOW : Protocol::Color::RED, light);
                 fillAll(next, this->scaled(light, e.brightness));
                 break;
             }

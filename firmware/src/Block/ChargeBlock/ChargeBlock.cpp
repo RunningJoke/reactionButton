@@ -125,7 +125,7 @@ void ChargeBlock::enter(BlockContext& ctx) {
     // the idle ring (no hold yet): the start frame of the charge, or the countdown over the timeout
     command.colorActive = this->style == Style::FILL ? (uint8_t)Color::OFF
                         : this->style == Style::TRAFFIC_LIGHT ? (uint8_t)Color::GREEN : this->color;
-    if(this->timeout > 0 && this->countdown.describe(this->color, this->timeout, command.waiting)) {
+    if(this->timeout > 0 && this->countdown.describe(ctx.vars, this->color, this->timeout, command.waiting)) {
         // countdown
     } else if(this->style == Style::BRIGHTNESS) {
         command.waiting = EffectDesc{EffectId::SOLID, this->color, Color::OFF, DIM_LEVEL, 0, 0, 0, 0};

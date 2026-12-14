@@ -47,7 +47,9 @@ start), so pods with the same start show the same frame and a late pod joins mid
 `EffectDesc` (12 bytes): `effect` u8 · `color` u8 · `color2` u8 (target of `colorShift`, background of
 the others, 255 dark) · `brightness` u8 (`dim`: end) · `durationMs` u32 (periodic: 0 = endless) ·
 `periodMs` u16 (0 = 1000) · `param` u8 (`spin` segment, 0 = 3; `dim` start brightness; `level` percent) ·
-`flags` u8 (bit 0 `reverse`, bit 1 `endOff`).
+`flags` u8 (bit 0 `reverse`, bit 1 `endOff`, bit 2 `thresholds` (revision 7): a `trafficLight` with its own switch
+points, `periodMs` = turns yellow, `color2 | param << 8` = turns red, both in 1/65535 of `durationMs` from the
+start; older pods ignore the bit and these fields and show thirds).
 
 | Id | Name | Frames | End |
 |---|---|---|---|
@@ -57,7 +59,7 @@ the others, 255 dark) · `brightness` u8 (`dim`: end) · `durationMs` u32 (perio
 | 3 | `drain` | full, LEDs go out one by one | `color2` |
 | 4 | `dim` | brightness `param` → `brightness`, linear | `brightness` |
 | 5 | `colorShift` | RGB blend `color` → `color2` | `color2` |
-| 6 | `trafficLight` | green, yellow, red, ⅓ each | red |
+| 6 | `trafficLight` | green, yellow, red, ⅓ each (`thresholds`: at the given positions) | red |
 | 7 | `blink` | `color` first half of a period, `color2` second | `color` |
 | 8 | `pulse` | `brightness` → 0 → `brightness` per period (eased) | `color` |
 | 9 | `spin` | `param` LEDs of `color` turn once per period on `color2` | `color` |
@@ -261,7 +263,7 @@ Version 1 (fw 2.0) is incompatible with fw 1.x. Within version 1, sets may mix f
 and the MAC segment; no new frame or field),
 6 = 2.20 (firmware update of the peripherals: `OTA_OFFER`, `OTA_CHUNK`, `OTA_ACTIVATE`, PING `otaState` / `otaPercent`,
 PONG flags `ota` / `ota pull`, feature bit 4),
-7 = 2.22 (ARM `waitingElapsedMs`).
+7 = 2.22 (ARM `waitingElapsedMs`; effect flag bit 2 `thresholds` for `trafficLight`, §2.1).
 
 **Frozen for the update (fw ≥ 2.20).** A release must be able to update its own peripherals from an older
 central or the older pods from a newer one, so these stay byte-compatible in every future link version: the header

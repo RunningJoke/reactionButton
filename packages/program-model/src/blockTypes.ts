@@ -127,6 +127,15 @@ export const EFFECTS = ["solid", "fill", "drain", "dim", "colorShift", "trafficL
 /** Effects that repeat every `periodMs` (endless without a `durationMs` > 0). */
 export const PERIODIC_EFFECTS: readonly string[] = ["blink", "pulse", "spin"];
 
+/**
+ * Switch points of a `trafficLight` (countdown or effect block, programFormat 7, #157): the remaining time at
+ * which it turns yellow / red. Older firmware ignores them and shows thirds.
+ */
+export const TRAFFIC_LIGHT_FIELDS: readonly FieldDef[] = [
+  { name: "yellowAtMs", kind: "value", level: "more", minFormat: 7 },
+  { name: "redAtMs", kind: "value", level: "more", minFormat: 7 },
+];
+
 /** `countdown` of timed blocks; "secret" shows nothing (= before format 3). */
 export const COUNTDOWNS = ["secret", "drain", "fill", "dim", "colorShift", "trafficLight"] as const;
 
@@ -150,6 +159,7 @@ function countdownFields(kind: "delay" | "timeout" | "game", from = false, total
     // the span the countdown stands for: a shorter time limit starts it part-way (chess clock, #156); older
     // firmware ignores it and plays the whole countdown over the time limit
     ...(total ? ([{ name: "countdownTotalMs", kind: "value", level: "more", minFormat: 7 }] as const) : []),
+    ...TRAFFIC_LIGHT_FIELDS,
   ];
 }
 
@@ -357,6 +367,7 @@ export const BLOCK_TYPES: readonly BlockTypeDef[] = [
       { name: "leds", kind: "leds", level: "more" },
       { name: "syncStartMs", kind: "value", default: 20, level: "expert" },
       { name: "wait", kind: "bool", default: false },
+      ...TRAFFIC_LIGHT_FIELDS,
     ]),
   },
   {

@@ -37,6 +37,8 @@ class EffectBlock : public Block {
         Value periodMs = Value(500);
         Value brightness = Value(255);
         Value syncStartMs = Value(20);
+        Value yellowAtMs;           // trafficLight: remaining time at which it turns yellow (format 7, #157)
+        Value redAtMs;              // trafficLight: ... red
         uint32_t ledMask = 0;           // central only; 0 = all LEDs
         bool wait = false;
 

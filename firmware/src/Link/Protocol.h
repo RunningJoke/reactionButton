@@ -130,6 +130,10 @@ namespace Protocol {
 
     const uint8_t EFFECT_FLAG_REVERSE = 0x01;      // fill / drain / spin / level run counter-clockwise
     const uint8_t EFFECT_FLAG_END_OFF = 0x02;      // LEDs off when durationMs has passed (else the end frame stays)
+    // TRAFFIC_LIGHT (fw >= 2.22, #157): own switch points instead of thirds. periodMs = the position where it turns
+    // yellow, color2 | param << 8 = where it turns red, both in 1/65535 of durationMs from the start. Older pods
+    // ignore the flag (and these fields of a traffic light) and show thirds.
+    const uint8_t EFFECT_FLAG_THRESHOLDS = 0x04;
 
     // 12 bytes. Colours are colour indices (see Color), blends are computed on the pod.
     struct __attribute__((packed)) EffectDesc {
@@ -143,6 +147,45 @@ namespace Protocol {
         uint8_t flags;          // EFFECT_FLAG_*
     };
     static_assert(sizeof(EffectDesc) == 12, "EffectDesc must stay 12 bytes");
+
+    // Sets the switch points of a TRAFFIC_LIGHT from the remaining times at which it turns yellow and red
+    // (yellowAtMs / redAtMs, programs.md §7.12). Negative = the default: 2/3 and 1/3 of durationMs. Both are
+    // clamped to 0 .. durationMs; red never comes before yellow. The position is rounded up, so the light never
+    // switches early (at most durationMs / 65535 late).
+    inline void setTrafficLightThresholds(EffectDesc& e, int64_t yellowAtMs, int64_t redAtMs) {
+        const int64_t d = e.durationMs;
+        if(d <= 0) {
+            return;
+        }
+        int64_t yellow = yellowAtMs < 0 ? d * 2 / 3 : (yellowAtMs > d ? d : yellowAtMs);
+        int64_t red = redAtMs < 0 ? d / 3 : (redAtMs > d ? d : redAtMs);
+        if(red > yellow) {
+            red = yellow;
+        }
+        // remaining r -> position (d - r) / d of the whole effect, 0 .. 65535
+        auto position = [d](int64_t remaining) {
+            return (uint16_t)(((d - remaining) * 65535 + d - 1) / d);
+        };
+        uint16_t redPos = position(red);
+        e.periodMs = position(yellow);
+        e.color2 = (uint8_t)(redPos & 0xFF);
+        e.param = (uint8_t)(redPos >> 8);
+        e.flags |= EFFECT_FLAG_THRESHOLDS;
+    }
+
+    // The light of a TRAFFIC_LIGHT at elapsedMs: 0 green, 1 yellow, 2 red (from durationMs on: red).
+    inline uint8_t trafficLightPhase(const EffectDesc& e, uint32_t elapsedMs) {
+        if(e.durationMs == 0 || elapsedMs >= e.durationMs) {
+            return 2;
+        }
+        if((e.flags & EFFECT_FLAG_THRESHOLDS) == 0) {
+            return (uint8_t)((uint64_t)elapsedMs * 3 / e.durationMs);
+        }
+        // position -> ms from the start: exact for durations up to 65535 ms, else at most durationMs / 65535 late
+        auto switchMs = [&e](uint32_t pos) { return (uint32_t)((uint64_t)pos * e.durationMs / 65535); };
+        uint32_t redPos = (uint32_t)e.color2 | ((uint32_t)e.param << 8);
+        return elapsedMs >= switchMs(redPos) ? 2 : elapsedMs >= switchMs(e.periodMs) ? 1 : 0;
+    }
 
     // HoldParams::flags
     const uint8_t HOLD_FLAG_ALLOW_HELD = 0x01;     // RELEASE: a hold that is active on activation counts
