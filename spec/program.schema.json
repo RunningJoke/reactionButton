@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://runningjoke.github.io/reactionButton/spec/program.schema.json",
-  "x-programFormat": 6,
+  "x-programFormat": 7,
   "title": "ReactPod program",
-  "description": "ReactPod program file (/prog/*.json), program format 6. Generated from packages/program-model – do not edit. Structure only: references between blocks, reachability and pod limits are checked by the validator (docs/firmware/programs.md). Fragments (include files) use $defs/fragment.",
+  "description": "ReactPod program file (/prog/*.json), program format 7. Generated from packages/program-model – do not edit. Structure only: references between blocks, reachability and pod limits are checked by the validator (docs/firmware/programs.md). Fragments (include files) use $defs/fragment.",
   "type": "object",
   "required": [
     "name"
@@ -341,6 +341,9 @@
           "$ref": "#/$defs/target",
           "description": "default: \"central\""
         },
+        "countdownTotalMs": {
+          "$ref": "#/$defs/value"
+        },
         "timerStart": {
           "type": "string",
           "minLength": 1,
@@ -402,6 +405,9 @@
         "countdownFrom": {
           "$ref": "#/$defs/namedColor",
           "description": "default: \"green\""
+        },
+        "countdownTotalMs": {
+          "$ref": "#/$defs/value"
         },
         "record": {
           "type": "string",
@@ -600,6 +606,9 @@
         "countdownColor": {
           "$ref": "#/$defs/namedColor",
           "description": "default: \"red\""
+        },
+        "countdownTotalMs": {
+          "$ref": "#/$defs/value"
         },
         "record": {
           "type": "string",

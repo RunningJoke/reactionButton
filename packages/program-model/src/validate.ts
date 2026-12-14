@@ -592,7 +592,7 @@ function checkTypeRules(
     }
   }
   // countdown fields on a block type without a time (like tools/validate_programs.py)
-  const countdownFields = ["countdown", "countdownColor", "countdownFrom", "countdownTarget"];
+  const countdownFields = ["countdown", "countdownColor", "countdownFrom", "countdownTarget", "countdownTotalMs"];
   if (countdownFields.some((f) => block[f] !== undefined) && def.type !== "delay" && def.type !== "toggle" && !(TIMEOUT_TYPES as readonly string[]).includes(def.type)) {
     out.error("countdownNotSupported", file, at("countdown"));
   }

@@ -11,7 +11,7 @@ import { isObject, labelsOf, MAX_LIST_ITEMS, type Block } from "@reactpod/progra
 import { SwitchRow } from "../wizard/controls";
 import { ExitRow, exitValueText, type ExitEnv } from "./ExitPicker";
 import { BEHAVIOURS, modeOf, suggestTimerNames, timerNames, type Behaviour, type BehaviourGroup, type BehaviourId, type BehaviourState } from "./behaviours";
-import { COUNTDOWN_STYLES, COUNTDOWN_TARGETS, countdownKind, countdownStyle, hasCountdownTime, setCountdown } from "./countdown";
+import { COUNTDOWN_STYLES, COUNTDOWN_TARGETS, COUNTDOWN_TOTAL_TYPES, countdownKind, countdownStyle, hasCountdownTime, setCountdown } from "./countdown";
 import { ColorField, NumberInput, SuggestField } from "./fields";
 import { limitFieldOf } from "./holdStep";
 import { editableValue, nameItems } from "./ListFields";
@@ -448,6 +448,10 @@ function PhoneBody(ctx: SprinkleContext) {
 
 /* ---------------------------------------------------------------- countdown */
 
+/** `countdownTotalMs`: a new switch starts at 5 minutes; a chess clock may run up to 2 hours. */
+const DEFAULT_TOTAL_MS = 300_000;
+const MAX_TOTAL_MS = 7_200_000;
+
 function CountdownBody({ block, doc, set, apply }: FieldProps) {
   const { t } = useTranslation();
   const c = (key: string, o?: Record<string, unknown>) => t(`editor.switch.countdown.${key}`, o);
@@ -473,6 +477,17 @@ function CountdownBody({ block, doc, set, apply }: FieldProps) {
         <Field label={c("from")}>
           <ColorField value={block.countdownFrom} optional defaultValue="green" label={c("from")} onChange={(col) => set("countdownFrom", col, false)} />
         </Field>
+      )}
+      {COUNTDOWN_TOTAL_TYPES.includes(block.type) && (
+        <SwitchRow
+          flat
+          label={c("total")}
+          hint={c("totalHint")}
+          checked={block.countdownTotalMs !== undefined}
+          onChange={(on) => set("countdownTotalMs", on ? DEFAULT_TOTAL_MS : undefined, false)}
+        >
+          <TimeValue label={c("totalTime")} value={block.countdownTotalMs} doc={doc} apply={apply} max={MAX_TOTAL_MS} step={5000} onField={(ms) => set("countdownTotalMs", ms)} />
+        </SwitchRow>
       )}
       {block.type === "delay" && peripherals > 0 && (
         <Field label={c("target")}>

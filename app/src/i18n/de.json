@@ -958,7 +958,10 @@
           "all": "Alles",
           "peripherals": "Alle Pods"
         },
-        "from": "Startfarbe"
+        "from": "Startfarbe",
+        "total": "Von einer längeren Zeit herunterzählen",
+        "totalHint": "Für eine Schachuhr: Der Ring steht für die ganze Zeit und beginnt nur mit dem Teil, der noch übrig ist.",
+        "totalTime": "Ganze Zeit"
       },
       "holdLimit": "Längstes Halten",
       "holdLimitOn": "Zu lang nach {{time}}"
@@ -1524,6 +1527,9 @@
     },
     "countdownFrom": {
       "label": "Startfarbe des Countdowns"
+    },
+    "countdownTotalMs": {
+      "label": "Ganze Zeit des Countdowns"
     },
     "style": {
       "label": "Stil",

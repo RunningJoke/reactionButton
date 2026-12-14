@@ -54,7 +54,7 @@ namespace Protocol {
 
     const uint8_t MAGIC = 0x52;     // 'R'
     const uint8_t VERSION = 1;          // frame header version, see "Extensions" above
-    const uint8_t REVISION = 6;        // link protocol revision (reported as info.linkRevision)
+    const uint8_t REVISION = 7;        // link protocol revision (reported as info.linkRevision)
     const uint8_t MAX_FRAME = 250;     // ESP-NOW limit
 
     enum class MsgType : uint8_t {
@@ -248,6 +248,8 @@ namespace Protocol {
         EffectDesc waiting;     // appended, optional: played instead of colorActive while waiting for the press
         HoldParams hold;        // appended after waiting, only for PodMode CHARGE / RELEASE (waiting is then always present)
         ToggleParams toggle;    // appended after hold, only for PodMode TOGGLE (waiting and hold are then present, hold zeroed)
+        uint32_t waitingElapsedMs;  // appended after toggle (fw >= 2.22): the waiting effect started this long before
+                                    // the activation; all fields before it are then present (unused ones zeroed)
     };
 
     // central -> peripheral: play an effect on the ring. Does not change the activation state.
@@ -388,7 +390,7 @@ namespace Protocol {
             case MsgType::CLAIM_ACK: return offsetof(ClaimAck, linkFeatures);
             case MsgType::PING: return offsetof(Ping, batteryMv);   // batteryMv, otaState and otaPercent are appended
             case MsgType::PONG: return sizeof(Pong);
-            case MsgType::ARM: return offsetof(Arm, waiting);       // waiting, hold and toggle are appended
+            case MsgType::ARM: return offsetof(Arm, waiting);       // waiting, hold, toggle, waitingElapsedMs are appended
             case MsgType::RESET: return sizeof(Reset);
             case MsgType::PRESSED: return offsetof(Pressed, owner);   // owner and flipCount are appended
             case MsgType::SYNC_READ_REQ: return sizeof(SyncReadReq);

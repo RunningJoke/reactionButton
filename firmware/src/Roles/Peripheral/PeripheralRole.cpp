@@ -416,7 +416,7 @@ void PeripheralRole::handleArm(const RxFrame& frame) {
         return;
     }
     // TOGGLE carries its parameters after the (zeroed) hold parameters (firmware >= 2.10)
-    if(arm.mode == PodMode::TOGGLE && frame.len < sizeof(Arm)) {
+    if(arm.mode == PodMode::TOGGLE && frame.len < offsetof(Arm, waitingElapsedMs)) {
         ESP_LOGW(TAG, "toggle ARM without parameters ignored");
         return;
     }
@@ -435,6 +435,11 @@ void PeripheralRole::handleArm(const RxFrame& frame) {
     if(this->hasWaitingEffect) {
         this->waitingEffect = arm.waiting;
         this->waitingEffectStartUs = this->localStartUs(arm.startAtUs);
+        // countdownTotalMs (#156): the effect started before the activation, it joins the animation part-way
+        if(frame.len >= sizeof(Arm) && arm.waitingElapsedMs > 0) {
+            int64_t base = this->waitingEffectStartUs != 0 ? this->waitingEffectStartUs : esp_timer_get_time();
+            this->waitingEffectStartUs = base - (int64_t)arm.waitingElapsedMs * 1000;
+        }
     }
 
     if(holdMode) {

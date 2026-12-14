@@ -59,7 +59,8 @@ void RemotePressBlock::enter(BlockContext& ctx) {
     command.colorAfter = this->colorAfter;
     // the pod counts down on its own ring; pods without effect support stay lit (secret)
     if(this->timeoutAtEnter > 0) {
-        this->countdown.describe(this->colorActive, (uint32_t)this->timeoutAtEnter, command.waiting);
+        this->countdown.describe(this->colorActive, (uint32_t)this->timeoutAtEnter, command.waiting,
+                                 &command.waitingElapsedMs, this->countdown.totalMs.get(ctx.vars));
     }
     this->cmdSeq = ctx.network->arm(this->podId, command);
     this->armed = true;

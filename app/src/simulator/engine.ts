@@ -499,8 +499,13 @@ function countdownOf(raw: Record<string, unknown>) {
     style,
     /** start colour of `delay` and `button`, which have no lit colour of their own */
     from: remoteColor(raw.countdownFrom, colorToRgb("green")),
-    /** the countdown from `startAt` to `endAt` in `lit`, or null (secret, no time limit) */
-    effect: (lit: Rgb, startAt: number, endAt: number): RingEffect | null => (style ? countdownEffect(style, lit, end, startAt, endAt) : null),
+    /**
+     * the countdown from `startAt` to `endAt` in `lit`, or null (secret, no time limit). `totalMs`
+     * (`countdownTotalMs`, format 7, #156) longer than the time: the effect runs over `totalMs` and started
+     * that much before `endAt`, so it begins part-way and still ends with the time limit (programs.md §7.12)
+     */
+    effect: (lit: Rgb, startAt: number, endAt: number, totalMs = 0): RingEffect | null =>
+      style ? countdownEffect(style, lit, end, totalMs > endAt - startAt ? endAt - totalMs : startAt, endAt) : null,
   };
 }
 
@@ -635,10 +640,11 @@ function createBlock(raw: Record<string, unknown>): SimBlock | null {
           // central only: from the entry. With pods and more than 20 ms: all start 20 ms after the entry and end with the delay
           const { central, pods } = effectTargets(ctx, raw.countdownTarget);
           const start = pods.length > 0 && until - ctx.now() > 20 ? ctx.now() + 20 : ctx.now();
-          if (central) ctx.effect = own = countdown.effect(countdown.from, start, until);
+          const total = ctx.vars.read(v("countdownTotalMs"));
+          if (central) ctx.effect = own = countdown.effect(countdown.from, start, until, total);
           if (start > ctx.now()) {
             for (const id of pods) {
-              const effect = countdown.effect(countdown.from, start, until);
+              const effect = countdown.effect(countdown.from, start, until, total);
               if (effect) ctx.network.setEffect(id, effect);
             }
           }
@@ -670,7 +676,9 @@ function createBlock(raw: Record<string, unknown>): SimBlock | null {
           timeout = 0;
           if (raw.timeoutMs !== undefined) timeout = ctx.vars.read(v("timeoutMs"));
           else if (random) timeout = randomBetween(ctx.random, ctx.vars.read(v("minTimeoutMs")), ctx.vars.read(v("maxTimeoutMs")));
-          if (countdown.style && timeout > 0) ctx.effect = own = countdown.effect(countdown.from, enterTime, enterTime + timeout);
+          if (countdown.style && timeout > 0) {
+            ctx.effect = own = countdown.effect(countdown.from, enterTime, enterTime + timeout, ctx.vars.read(v("countdownTotalMs")));
+          }
         },
         exit: (ctx) => freezeEffect(ctx, own),
         execute: (ctx) => {
@@ -765,9 +773,11 @@ function createBlock(raw: Record<string, unknown>): SimBlock | null {
             return;
           }
           // the ARM command carries the countdown, which the pod plays from its activation over the timeout
+          // (countdownTotalMs: part-way, the ARM carries the elapsed part)
+          const total = ctx.vars.read(v("countdownTotalMs"));
           cmdSeq = ctx.network.arm(
             podId,
-            { mode: avoid ? "avoid" : "hit", colorActive, colorAfter, countdown: (litAt) => countdown.effect(colorActive, litAt, litAt + fixedTimeout) },
+            { mode: avoid ? "avoid" : "hit", colorActive, colorAfter, countdown: (litAt) => countdown.effect(colorActive, litAt, litAt + fixedTimeout, total) },
             ctx.now(),
           );
           armed = true;

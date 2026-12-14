@@ -87,8 +87,14 @@ describe("SimulatedPod (config API)", () => {
     expect(bad.message).toContain("'Hit'");
   });
 
-  it("reports the firmware 2.19 info by default: program format 6 with the summary bar, the patterns, the start variables and the update", () => {
+  it("reports the firmware 2.22 info by default: program format 7 with the countdown part-way, link revision 7", () => {
     const info = call(new SimulatedPod({ setName: "Halle 2" }), { op: "info" });
+    expect(info).toMatchObject({ firmware: "2.22", setName: "Halle 2", pinRequired: false, programFormat: 7 });
+    expect(info.linkRevision).toBe(7);
+  });
+
+  it("simulates firmware 2.19 with program format 6: the summary bar, the patterns, the start variables and the update", () => {
+    const info = call(new SimulatedPod({ setName: "Halle 2", programFormat: 6 }), { op: "info" });
     expect(info).toMatchObject({ firmware: "2.19", setName: "Halle 2", pinRequired: false, programFormat: 6 });
     expect(info.features).toEqual(["validateInline", "listMeta", "effects", "hold", "toggle", "reports", "remote", "pause", "liveBle", "identify", "battery", "patterns", "startVars", "ota"]);
     expect(info.linkRevision).toBe(5);

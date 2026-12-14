@@ -23,7 +23,7 @@ by compatible extensions, §7) · `type` u8 · `seq` u8 (per sender, kept on ret
 | `CLAIM_ACK` | P → C | podId, linkFeatures (≥ 2.8) | accept, announce features (§7) |
 | `PING` | P → C | t1 (stamped at tx), store generation + hash, batteryMv (≥ 2.13), otaState + otaPercent (≥ 2.20) | heartbeat 200 ms, clock sync, store state, battery, firmware update state |
 | `PONG` | C → P | t1, t2 (rx), t3 (tx), store generation + hash, flags (bit 0 sync allowed, bit 1 identify, bit 2 ota, bit 3 ota pull) | clock sync, store state, firmware update (§5.3) |
-| `ARM` | C → P | cmdSeq, mode, colorActive, colorAfter, startAtUs; appended: waiting EffectDesc (≥ 2.8), HoldParams (≥ 2.9, CHARGE/RELEASE), toggle params (≥ 2.10, TOGGLE) | light now (`startAtUs` 0) or at a central-clock time |
+| `ARM` | C → P | cmdSeq, mode, colorActive, colorAfter, startAtUs; appended: waiting EffectDesc (≥ 2.8), HoldParams (≥ 2.9, CHARGE/RELEASE), toggle params (≥ 2.10, TOGGLE), `waitingElapsedMs` u32 (≥ 2.22) | light now (`startAtUs` 0) or at a central-clock time |
 | `RESET` | C → P | – | off, cancel pending activation |
 | `PRESSED` | P → C | podId, cmdSeq, result (HIT/AVOID_HIT), reactionUs; appended owner + flipCount (TOGGLE) | press while active; CHARGE/RELEASE: hold started; TOGGLE: flipped |
 | `SYNC_READ_REQ` | either | reqId, offset, path (32 bytes) | read a store file chunk, `@manifest`, or (≥ 2.20) the update image `@ota` (§5.3) |
@@ -69,7 +69,9 @@ static colour. Unknown id → ignored (ARM shows `colorActive`). The pod's brigh
 - **EFFECT** changes only the LEDs, not the state; the next ARM / press / RESET replaces it. Urgent, 5 retries.
 - **ARM waiting effect** (appended): played instead of `colorActive` while waiting, timed from `startAtUs`
   (or the activation). Only sent to pods with `effects`; `colorActive` is the static fallback. Programs
-  use it for countdowns (programs.md §7.12).
+  use it for countdowns (programs.md §7.12). `waitingElapsedMs` (appended after the toggle params, revision 7;
+  the fields before it are then sent, zeroed when unused): the effect started that long before the
+  activation, so it joins part-way (`countdownTotalMs`). Older pods ignore it and play from the start.
 
 ### 2.2 Hold activations (revision 2, fw ≥ 2.9)
 
@@ -258,7 +260,8 @@ Version 1 (fw 2.0) is incompatible with fw 1.x. Within version 1, sets may mix f
 5 = 2.15 (light language: colour 10 cream, new identity palette, JOINED / SEARCH patterns instead of the spin
 and the MAC segment; no new frame or field),
 6 = 2.20 (firmware update of the peripherals: `OTA_OFFER`, `OTA_CHUNK`, `OTA_ACTIVATE`, PING `otaState` / `otaPercent`,
-PONG flags `ota` / `ota pull`, feature bit 4).
+PONG flags `ota` / `ota pull`, feature bit 4),
+7 = 2.22 (ARM `waitingElapsedMs`).
 
 **Frozen for the update (fw ≥ 2.20).** A release must be able to update its own peripherals from an older
 central or the older pods from a newer one, so these stay byte-compatible in every future link version: the header

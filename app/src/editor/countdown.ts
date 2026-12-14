@@ -13,7 +13,10 @@ export const COUNTDOWN_STYLES = ["drain", "fill", "dim", "colorShift", "trafficL
 export type CountdownStyle = (typeof COUNTDOWN_STYLES)[number];
 
 /** The fields a countdown owns; they all go when it is switched off or the time limit is. */
-export const COUNTDOWN_FIELDS = ["countdown", "countdownColor", "countdownFrom", "countdownTarget"] as const;
+export const COUNTDOWN_FIELDS = ["countdown", "countdownColor", "countdownFrom", "countdownTarget", "countdownTotalMs"] as const;
+
+/** Steps whose countdown can start part-way (`countdownTotalMs`, program format 7, #156). */
+export const COUNTDOWN_TOTAL_TYPES: readonly string[] = ["delay", "button", "remotePress"];
 
 /** Where the pod lights up a pause countdown. */
 export const COUNTDOWN_TARGETS = ["central", "all", "peripherals"] as const;

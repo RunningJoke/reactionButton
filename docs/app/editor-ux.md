@@ -124,7 +124,7 @@ toast). 7. **Expert** (expert mode): name, type, raw keys, a raw "go to" select 
 
 | Sprinkle | Owns | Blocks | Exit |
 |---|---|---|---|
-| Time limit | `timeoutMs`, `minTimeoutMs`+`maxTimeoutMs`, `maxHoldMs`, countdown fields (a pause or game has its own *Countdown* row) | button, remotePress, remoteMultiPress, charge, release, communicate | `timeout` |
+| Time limit | `timeoutMs`, `minTimeoutMs`+`maxTimeoutMs`, `maxHoldMs`, countdown fields (a pause or game has its own *Countdown* row; pause, press and pod press: switch *Count down from a longer time* = `countdownTotalMs`, format 7) | button, remotePress, remoteMultiPress, charge, release, communicate | `timeout` |
 | Red pods | `avoid`, `avoidColor`, or `mode: avoid` | remotePress, remoteMultiPress | `avoidHit` |
 | Long press | `shortMs` | button | `short`, `long` |
 | Catch early presses | the pause becomes the button with a random time of `solo.json` | delay | `pressed` |

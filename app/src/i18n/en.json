@@ -958,7 +958,10 @@
           "all": "Everything",
           "peripherals": "All pods"
         },
-        "from": "Start colour"
+        "from": "Start colour",
+        "total": "Count down from a longer time",
+        "totalHint": "For a chess clock: the ring stands for the whole time and starts with only the part that is left.",
+        "totalTime": "Whole time"
       },
       "holdLimit": "Longest hold",
       "holdLimitOn": "Too long after {{time}}"
@@ -1524,6 +1527,9 @@
     },
     "countdownFrom": {
       "label": "Countdown start colour"
+    },
+    "countdownTotalMs": {
+      "label": "Countdown whole time"
     },
     "style": {
       "label": "Style",

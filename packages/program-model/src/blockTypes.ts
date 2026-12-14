@@ -135,7 +135,7 @@ export const COUNTDOWNS = ["secret", "drain", "fill", "dim", "colorShift", "traf
  * limit and alone has `countdownTarget` (which pods show it). "timeout": the fields sit behind the
  * time-limit switch of blocks with `timeoutMs`.
  */
-function countdownFields(kind: "delay" | "timeout" | "game", from = false): readonly FieldDef[] {
+function countdownFields(kind: "delay" | "timeout" | "game", from = false, total = false): readonly FieldDef[] {
   const level: Pick<FieldDef, "level" | "group"> = kind === "timeout" ? { level: "switch", group: "timeLimit" } : { level: "more" };
   return [
     { name: "countdown", kind: "enum", options: COUNTDOWNS, default: "secret", ...level, minFormat: 3, rejectedByOlder: true },
@@ -147,6 +147,9 @@ function countdownFields(kind: "delay" | "timeout" | "game", from = false): read
     ...(kind === "delay"
       ? ([{ name: "countdownTarget", kind: "target", default: "central", level: "more", minFormat: 3, rejectedByOlder: true }] as const)
       : []),
+    // the span the countdown stands for: a shorter time limit starts it part-way (chess clock, #156); older
+    // firmware ignores it and plays the whole countdown over the time limit
+    ...(total ? ([{ name: "countdownTotalMs", kind: "value", level: "more", minFormat: 7 }] as const) : []),
   ];
 }
 
@@ -215,7 +218,7 @@ export const BLOCK_TYPES: readonly BlockTypeDef[] = [
       { name: "ms", kind: "value" },
       { name: "minMs", kind: "value" },
       { name: "maxMs", kind: "value" },
-      ...countdownFields("delay", true),
+      ...countdownFields("delay", true, true),
     ]),
   },
   {
@@ -229,7 +232,7 @@ export const BLOCK_TYPES: readonly BlockTypeDef[] = [
       { name: "timeoutMs", kind: "value", level: "switch", group: "timeLimit" },
       { name: "minTimeoutMs", kind: "value", level: "switch", group: "timeLimit" },
       { name: "maxTimeoutMs", kind: "value", level: "switch", group: "timeLimit" },
-      ...countdownFields("timeout", true),
+      ...countdownFields("timeout", true, true),
       { name: "record", kind: "metric", level: "switch", group: "record" },
       { name: "storeAs", kind: "variable", level: "switch", group: "keepResult" },
     ]),
@@ -270,7 +273,7 @@ export const BLOCK_TYPES: readonly BlockTypeDef[] = [
       { name: "color", kind: "remoteColor" },
       { name: "colorAfter", kind: "remoteColor", default: "off", level: "expert" },
       { name: "timeoutMs", kind: "value", level: "switch", group: "timeLimit" },
-      ...countdownFields("timeout"),
+      ...countdownFields("timeout", false, true),
       { name: "record", kind: "metric", level: "switch", group: "record" },
       { name: "storeAs", kind: "variable", level: "switch", group: "keepResult" },
     ]),

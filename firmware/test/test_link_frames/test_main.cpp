@@ -74,6 +74,11 @@ void test_effect_and_hold_structs_keep_wire_size() {
     TEST_ASSERT_EQUAL(offsetof(Arm, waiting), frameSize(MsgType::ARM));
     TEST_ASSERT_TRUE(frameSize(MsgType::ARM) < sizeof(Arm));
     TEST_ASSERT_TRUE(sizeof(Arm) <= MAX_FRAME);
+    // the appended fields in wire order; older pods read up to the field they know (#156: waitingElapsedMs)
+    TEST_ASSERT_EQUAL(offsetof(Arm, waiting) + sizeof(EffectDesc), offsetof(Arm, hold));
+    TEST_ASSERT_EQUAL(offsetof(Arm, hold) + sizeof(HoldParams), offsetof(Arm, toggle));
+    TEST_ASSERT_EQUAL(offsetof(Arm, toggle) + sizeof(ToggleParams), offsetof(Arm, waitingElapsedMs));
+    TEST_ASSERT_EQUAL(offsetof(Arm, waitingElapsedMs) + 4, sizeof(Arm));
 }
 
 void test_ping_pong_timestamps_round_trip() {
@@ -120,7 +125,7 @@ void test_ota_frames_keep_their_layout() {
     TEST_ASSERT_EQUAL(sizeof(OtaOffer), frameSize(MsgType::OTA_OFFER));
     TEST_ASSERT_EQUAL(sizeof(OtaActivate), frameSize(MsgType::OTA_ACTIVATE));
     TEST_ASSERT_EQUAL(11, frameSize(MsgType::OTA_CHUNK));          // header, index and at least one data byte
-    TEST_ASSERT_EQUAL(6, REVISION);
+    TEST_ASSERT_EQUAL(7, REVISION);
     TEST_ASSERT_EQUAL(0x10, LINK_FEATURE_OTA);
 }
 

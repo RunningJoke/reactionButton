@@ -38,8 +38,11 @@ void DelayBlock::enter(BlockContext& ctx) {
     }
     // the peripherals start a little later, so that all rings are in step; the countdown still ends with the delay
     int64_t lead = this->countdownTarget.includesPeripherals() && duration > COUNTDOWN_LEAD_MS ? COUNTDOWN_LEAD_MS : 0;
-    if(this->countdown.describe(this->countdown.fromColor, (uint32_t)(duration - lead), effect)) {
-        int64_t startAtUs = lead > 0 ? EffectTarget::nowUs(ctx) + lead * 1000 : 0;
+    uint32_t elapsedMs = 0;
+    if(this->countdown.describe(this->countdown.fromColor, (uint32_t)(duration - lead), effect, &elapsedMs,
+                                this->countdown.totalMs.get(ctx.vars))) {
+        // countdownTotalMs: the effect started elapsedMs ago (a start in the past joins the animation)
+        int64_t startAtUs = lead > 0 || elapsedMs > 0 ? EffectTarget::nowUs(ctx) + (lead - (int64_t)elapsedMs) * 1000 : 0;
         this->countdownTarget.play(ctx, effect, startAtUs, LEDManager::ALL_LEDS, false);
         this->centralCounting = this->countdownTarget.includesCentral(ctx);
     }

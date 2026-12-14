@@ -24,14 +24,25 @@ bool Countdown::parse(JsonObjectConst json, BlockLoadContext& ctx) {
     if(!json["countdownFrom"].isNull() && !JsonUtil::parseRemoteColor(json["countdownFrom"], this->fromColor)) {
         return ctx.fail("invalid 'countdownFrom' (named colours only)");
     }
+    if(!this->totalMs.parse(json["countdownTotalMs"], ctx.vars)) {
+        return ctx.fail("invalid 'countdownTotalMs'");
+    }
     return true;
 }
 
-bool Countdown::describe(uint8_t litColor, uint32_t durationMs, EffectDesc& out) const {
+bool Countdown::describe(uint8_t litColor, uint32_t durationMs, EffectDesc& out, uint32_t* elapsedMs, int64_t totalMs) const {
+    if(elapsedMs != nullptr) {
+        *elapsedMs = 0;
+    }
     if(!this->active() || durationMs == 0) {
         return false;
     }
-    out = EffectDesc{EffectId::NONE, litColor, Protocol::Color::OFF, 255, durationMs, 0, 0, 0};
+    uint32_t effectMs = durationMs;
+    if(elapsedMs != nullptr && totalMs > (int64_t)durationMs) {
+        effectMs = totalMs > (int64_t)UINT32_MAX ? UINT32_MAX : (uint32_t)totalMs;
+        *elapsedMs = effectMs - durationMs;
+    }
+    out = EffectDesc{EffectId::NONE, litColor, Protocol::Color::OFF, 255, effectMs, 0, 0, 0};
     switch(this->style) {
         case Style::DRAIN:
             out.effect = EffectId::DRAIN;

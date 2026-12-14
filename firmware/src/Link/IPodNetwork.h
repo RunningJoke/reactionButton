@@ -37,6 +37,9 @@ struct ArmCommand {
     // Pods without effect support (supportsEffects false) show colorActive instead.
     Protocol::EffectDesc waiting = {Protocol::EffectId::NONE, Protocol::Color::GREEN, Protocol::Color::OFF,
                                     255, 0, 0, 0, 0};
+    // The waiting effect started this long before the activation (countdownTotalMs, #156); 0 = at the activation.
+    // Pods with older firmware ignore it and play the effect from its start.
+    uint32_t waitingElapsedMs = 0;
 
     // PodMode CHARGE / RELEASE only (needs IPodNetwork::supportsHold)
     Protocol::HoldParams hold = {};

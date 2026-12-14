@@ -22,7 +22,7 @@ export const PROGRAM_FORMAT_VERSION = 1;
  * 5: block type `communicate` (reports, remote ops).
  * 6: `summary` shows the average as a bar on the central's ring (`show`, `targetMs`, `showMs`).
  */
-export const PROGRAM_FORMAT = 6;
+export const PROGRAM_FORMAT = 7;
 /** Longest set name in bytes (`setName`). */
 export const MAX_SET_NAME = 16;
 
