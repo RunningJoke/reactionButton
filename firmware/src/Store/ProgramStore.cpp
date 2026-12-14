@@ -216,9 +216,11 @@ bool ProgramStore::writeTemp(uint8_t slot, uint32_t offset, const uint8_t* data,
         SPIFFS.remove(path.c_str());
     } else {
         File existing = SPIFFS.open(path.c_str(), "r");
-        uint32_t size = existing ? existing.size() : 0;
-        if(existing) existing.close();
-        if(!existing || size != offset) {
+        // remember before close(): close() drops the handle, the File is false afterwards (#158)
+        bool found = existing;
+        uint32_t size = found ? existing.size() : 0;
+        if(found) existing.close();
+        if(!found || size != offset) {
             ESP_LOGW(TAG, "temp %u: offset %u does not continue size %u", slot, offset, size);
             return false;
         }

@@ -121,10 +121,11 @@ PASS / FAIL per check, exit 1 on failure. Takes peripherals out by rebooting the
 restores every pod's role at the end. `--quick` skips line 6 (~2 min).
 
 ## 13. Host unit tests (`native` env)
-Unity tests on the PC, no pod needed: `firmware/test/` (`test_variables`, `test_link_frames`, `test_engine`).
-Only the pure modules are built (`build_src_filter` in `firmware/platformio.ini`); the stubs in
-`tools/fw_syntax_check/stubs` stand in for Arduino / ESP-IDF names, `test/host_stubs.cpp` defines the few
-functions the modules call. Runs in CI on every firmware PR.
+Unity tests on the PC, no pod needed: `firmware/test/` (`test_variables`, `test_link_frames`, `test_engine`,
+`test_ota`, `test_store`). Only the pure modules and `ProgramStore` are built (`build_src_filter` in
+`firmware/platformio.ini`); the stubs in `tools/fw_syntax_check/stubs` stand in for Arduino / ESP-IDF names
+(`FS.h` is an in-memory file system with the arduino-esp32 semantics: `close()` makes the `File` false),
+`test/host_stubs.cpp` defines the few functions the modules call (log, ROM CRC32, `esp_random`, `SPIFFS`). Runs in CI on every firmware PR.
 
 ```sh
 pio test -d firmware -e native            # all suites; needs a host g++ (on Windows: MSYS2 ucrt64 on PATH)
