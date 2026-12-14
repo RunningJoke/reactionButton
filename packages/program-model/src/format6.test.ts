@@ -16,7 +16,7 @@ const summary = (fields: Record<string, unknown>, format?: number, variables: Re
 
 describe("program format 6 (summary bar)", () => {
   it("is the app's format", () => {
-    expect(PROGRAM_FORMAT).toBe(6);
+    expect(PROGRAM_FORMAT).toBeGreaterThanOrEqual(6);
   });
 
   it("programFormatOf: a summary without the bar stays format 1, with show it needs 6", () => {

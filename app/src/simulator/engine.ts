@@ -495,12 +495,22 @@ function freezeEffect(ctx: Ctx, own: RingEffect | null) {
 function countdownOf(raw: Record<string, unknown>) {
   const style = typeof raw.countdown === "string" && raw.countdown !== "secret" ? raw.countdown : null;
   const end = remoteColor(raw.countdownColor, colorToRgb("red"));
+  // trafficLight switch points (format 7, #157): remaining times, read when the countdown starts
+  const thresholds = (vars: Variables) => ({
+    yellow: raw.yellowAtMs === undefined ? undefined : vars.read(raw.yellowAtMs as Value),
+    red: raw.redAtMs === undefined ? undefined : vars.read(raw.redAtMs as Value),
+  });
   return {
     style,
     /** start colour of `delay` and `button`, which have no lit colour of their own */
     from: remoteColor(raw.countdownFrom, colorToRgb("green")),
-    /** the countdown from `startAt` to `endAt` in `lit`, or null (secret, no time limit) */
-    effect: (lit: Rgb, startAt: number, endAt: number): RingEffect | null => (style ? countdownEffect(style, lit, end, startAt, endAt) : null),
+    /**
+     * the countdown from `startAt` to `endAt` in `lit`, or null (secret, no time limit). `totalMs`
+     * (`countdownTotalMs`, format 7, #156) longer than the time: the effect runs over `totalMs` and started
+     * that much before `endAt`, so it begins part-way and still ends with the time limit (programs.md §7.12)
+     */
+    effect: (vars: Variables, lit: Rgb, startAt: number, endAt: number, totalMs = 0): RingEffect | null =>
+      style ? countdownEffect(style, lit, end, totalMs > endAt - startAt ? endAt - totalMs : startAt, endAt, thresholds(vars)) : null,
   };
 }
 
@@ -635,10 +645,11 @@ function createBlock(raw: Record<string, unknown>): SimBlock | null {
           // central only: from the entry. With pods and more than 20 ms: all start 20 ms after the entry and end with the delay
           const { central, pods } = effectTargets(ctx, raw.countdownTarget);
           const start = pods.length > 0 && until - ctx.now() > 20 ? ctx.now() + 20 : ctx.now();
-          if (central) ctx.effect = own = countdown.effect(countdown.from, start, until);
+          const total = ctx.vars.read(v("countdownTotalMs"));
+          if (central) ctx.effect = own = countdown.effect(ctx.vars, countdown.from, start, until, total);
           if (start > ctx.now()) {
             for (const id of pods) {
-              const effect = countdown.effect(countdown.from, start, until);
+              const effect = countdown.effect(ctx.vars, countdown.from, start, until, total);
               if (effect) ctx.network.setEffect(id, effect);
             }
           }
@@ -670,7 +681,9 @@ function createBlock(raw: Record<string, unknown>): SimBlock | null {
           timeout = 0;
           if (raw.timeoutMs !== undefined) timeout = ctx.vars.read(v("timeoutMs"));
           else if (random) timeout = randomBetween(ctx.random, ctx.vars.read(v("minTimeoutMs")), ctx.vars.read(v("maxTimeoutMs")));
-          if (countdown.style && timeout > 0) ctx.effect = own = countdown.effect(countdown.from, enterTime, enterTime + timeout);
+          if (countdown.style && timeout > 0) {
+            ctx.effect = own = countdown.effect(ctx.vars, countdown.from, enterTime, enterTime + timeout, ctx.vars.read(v("countdownTotalMs")));
+          }
         },
         exit: (ctx) => freezeEffect(ctx, own),
         execute: (ctx) => {
@@ -765,9 +778,11 @@ function createBlock(raw: Record<string, unknown>): SimBlock | null {
             return;
           }
           // the ARM command carries the countdown, which the pod plays from its activation over the timeout
+          // (countdownTotalMs: part-way, the ARM carries the elapsed part)
+          const total = ctx.vars.read(v("countdownTotalMs"));
           cmdSeq = ctx.network.arm(
             podId,
-            { mode: avoid ? "avoid" : "hit", colorActive, colorAfter, countdown: (litAt) => countdown.effect(colorActive, litAt, litAt + fixedTimeout) },
+            { mode: avoid ? "avoid" : "hit", colorActive, colorAfter, countdown: (litAt) => countdown.effect(ctx.vars, colorActive, litAt, litAt + fixedTimeout, total) },
             ctx.now(),
           );
           armed = true;
@@ -851,7 +866,7 @@ function createBlock(raw: Record<string, unknown>): SimBlock | null {
                 mode: isAvoid ? "avoid" : "hit",
                 colorActive,
                 startAt: lead > 0 ? startAt : undefined,
-                countdown: (litAt) => countdown.effect(colorActive, litAt, limit),
+                countdown: (litAt) => countdown.effect(ctx.vars, colorActive, litAt, limit),
               },
               ctx.now(),
             );
@@ -864,7 +879,7 @@ function createBlock(raw: Record<string, unknown>): SimBlock | null {
           if (includeCentral && !centralLit && ctx.now() >= startAt) {
             const color = avoidMask & centralBit ? avoidColor : hitColor;
             ctx.leds.fill(color);
-            ctx.effect = countdown.effect(color, startAt, timeoutAt(ctx) ?? 0);
+            ctx.effect = countdown.effect(ctx.vars, color, startAt, timeoutAt(ctx) ?? 0);
             centralLit = true;
             centralLitAt = ctx.now();
             pressCountAtLight = ctx.button.pressCount;
@@ -990,7 +1005,7 @@ function createBlock(raw: Record<string, unknown>): SimBlock | null {
           const lead = Math.max(raw.syncStartMs === undefined ? 20 : ctx.vars.read(v("syncStartMs")), 0);
           startAt = ctx.now() + lead;
           endAt = startAt + Math.max(duration, 0);
-          if (countdown.style && duration > 0) waiting = (lit) => countdown.effect(lit, startAt, endAt);
+          if (countdown.style && duration > 0) waiting = (lit) => countdown.effect(ctx.vars, lit, startAt, endAt);
           let ordinal = 0;
           for (let i = 0; i <= podCount; i++) {
             const central = i === podCount;
@@ -1160,6 +1175,15 @@ function createBlock(raw: Record<string, unknown>): SimBlock | null {
             endAt: duration > 0 ? startAt + duration : undefined,
             periodMs: ctx.vars.read(v("periodMs")) > 0 ? Math.min(65535, ctx.vars.read(v("periodMs"))) : 500,
             brightness: raw.brightness === undefined ? 255 : Math.min(255, Math.max(0, ctx.vars.read(v("brightness")))),
+            // trafficLight switch points (format 7, #157)
+            ...(kind === "trafficLight" && (raw.yellowAtMs !== undefined || raw.redAtMs !== undefined)
+              ? {
+                  trafficAt: {
+                    yellow: raw.yellowAtMs === undefined ? undefined : ctx.vars.read(v("yellowAtMs")),
+                    red: raw.redAtMs === undefined ? undefined : ctx.vars.read(v("redAtMs")),
+                  },
+                }
+              : {}),
           };
           const { central, pods } = effectTargets(ctx, raw.target);
           if (central) ctx.effect = { ...effect, leds };
@@ -1250,7 +1274,7 @@ function createBlock(raw: Record<string, unknown>): SimBlock | null {
           }
           watch = new HoldWatch(target.button);
           watch.enter(enterTime, false);
-          idle = limit > 0 ? countdown.effect(color, enterTime, enterTime + limit) : null;
+          idle = limit > 0 ? countdown.effect(ctx.vars, color, enterTime, enterTime + limit) : null;
           showRing(ctx, target, frameEffect(ring));
         },
         execute: (ctx) => {
@@ -1317,10 +1341,10 @@ function createBlock(raw: Record<string, unknown>): SimBlock | null {
         if (signal) return t >= switchAt() ? (cd ? renderRing(dark, cd, t) : releaseRing("go", colors)) : releaseRing("held", colors);
         return cd ? renderRing(dark, cd, t) : releaseRing("held", colors);
       };
-      const startRing = () => {
+      const startRing = (ctx: Ctx) => {
         // the countdown starts with the hold (trigger) or with the switch (signal)
-        if (signal) cd = timeoutMs > 0 ? countdown.effect(goColor, switchAt(), switchAt() + timeoutMs) : null;
-        else cd = maxHold > 0 ? countdown.effect(heldColor, watch!.at, watch!.at + maxHold) : null;
+        if (signal) cd = timeoutMs > 0 ? countdown.effect(ctx.vars, goColor, switchAt(), switchAt() + timeoutMs) : null;
+        else cd = maxHold > 0 ? countdown.effect(ctx.vars, heldColor, watch!.at, watch!.at + maxHold) : null;
       };
       const leaveWith = (ctx: Ctx, port: string) => {
         resetRing(ctx, target!);
@@ -1353,13 +1377,13 @@ function createBlock(raw: Record<string, unknown>): SimBlock | null {
           }
           watch = new HoldWatch(target.button);
           watch.enter(enterTime, allowHeld);
-          if (watch.started) startRing();
+          if (watch.started) startRing(ctx);
           showRing(ctx, target, frameEffect(ring));
         },
         execute: (ctx) => {
           if (!target || !watch) return "timeout";
           const now = ctx.now();
-          if (!watch.started && watch.poll()) startRing();
+          if (!watch.started && watch.poll()) startRing(ctx);
           if (watch.started) {
             const rel = watch.released();
             if (rel !== undefined) {

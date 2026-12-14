@@ -74,6 +74,50 @@ void test_effect_and_hold_structs_keep_wire_size() {
     TEST_ASSERT_EQUAL(offsetof(Arm, waiting), frameSize(MsgType::ARM));
     TEST_ASSERT_TRUE(frameSize(MsgType::ARM) < sizeof(Arm));
     TEST_ASSERT_TRUE(sizeof(Arm) <= MAX_FRAME);
+    // the appended fields in wire order; older pods read up to the field they know (#156: waitingElapsedMs)
+    TEST_ASSERT_EQUAL(offsetof(Arm, waiting) + sizeof(EffectDesc), offsetof(Arm, hold));
+    TEST_ASSERT_EQUAL(offsetof(Arm, hold) + sizeof(HoldParams), offsetof(Arm, toggle));
+    TEST_ASSERT_EQUAL(offsetof(Arm, toggle) + sizeof(ToggleParams), offsetof(Arm, waitingElapsedMs));
+    TEST_ASSERT_EQUAL(offsetof(Arm, waitingElapsedMs) + 4, sizeof(Arm));
+}
+
+// trafficLight switch points (#157): remaining time -> position, never early, older pods see thirds
+void test_traffic_light_thresholds() {
+    EffectDesc thirds = {EffectId::TRAFFIC_LIGHT, 0, Color::OFF, 255, 30000, 0, 0, 0};
+    TEST_ASSERT_EQUAL_UINT8(0, trafficLightPhase(thirds, 9999));
+    TEST_ASSERT_EQUAL_UINT8(1, trafficLightPhase(thirds, 10000));
+    TEST_ASSERT_EQUAL_UINT8(2, trafficLightPhase(thirds, 20000));
+
+    EffectDesc e = thirds;
+    setTrafficLightThresholds(e, 10000, 3000);      // yellow 10 s before the end, red 3 s before
+    TEST_ASSERT_TRUE((e.flags & EFFECT_FLAG_THRESHOLDS) != 0);
+    TEST_ASSERT_EQUAL_UINT8(0, trafficLightPhase(e, 19999));
+    TEST_ASSERT_EQUAL_UINT8(1, trafficLightPhase(e, 20000));
+    TEST_ASSERT_EQUAL_UINT8(1, trafficLightPhase(e, 26999));
+    TEST_ASSERT_EQUAL_UINT8(2, trafficLightPhase(e, 27000));
+    TEST_ASSERT_EQUAL_UINT8(2, trafficLightPhase(e, 30000));
+
+    // chess clock: one hour, yellow at 60 s, red at 10 s left; at most 1/65535 of the hour (55 ms) late
+    EffectDesc hour = {EffectId::TRAFFIC_LIGHT, 0, Color::OFF, 255, 3600000, 0, 0, 0};
+    setTrafficLightThresholds(hour, 60000, 10000);
+    TEST_ASSERT_EQUAL_UINT8(0, trafficLightPhase(hour, 3540000 - 1));
+    TEST_ASSERT_EQUAL_UINT8(1, trafficLightPhase(hour, 3540000 + 55));
+    TEST_ASSERT_EQUAL_UINT8(1, trafficLightPhase(hour, 3590000 - 1));
+    TEST_ASSERT_EQUAL_UINT8(2, trafficLightPhase(hour, 3590000 + 55));
+
+    // missing = default thirds; red never before yellow; beyond the duration = from the start
+    EffectDesc d = thirds;
+    setTrafficLightThresholds(d, -1, -1);
+    TEST_ASSERT_EQUAL_UINT8(0, trafficLightPhase(d, 9999));
+    TEST_ASSERT_EQUAL_UINT8(1, trafficLightPhase(d, 10000));
+    TEST_ASSERT_EQUAL_UINT8(2, trafficLightPhase(d, 20000));
+    EffectDesc swapped = thirds;
+    setTrafficLightThresholds(swapped, 5000, 20000);
+    TEST_ASSERT_EQUAL_UINT8(0, trafficLightPhase(swapped, 24999));
+    TEST_ASSERT_EQUAL_UINT8(2, trafficLightPhase(swapped, 25000));
+    EffectDesc early = thirds;
+    setTrafficLightThresholds(early, 99999, -1);
+    TEST_ASSERT_EQUAL_UINT8(1, trafficLightPhase(early, 0));
 }
 
 void test_ping_pong_timestamps_round_trip() {
@@ -120,7 +164,7 @@ void test_ota_frames_keep_their_layout() {
     TEST_ASSERT_EQUAL(sizeof(OtaOffer), frameSize(MsgType::OTA_OFFER));
     TEST_ASSERT_EQUAL(sizeof(OtaActivate), frameSize(MsgType::OTA_ACTIVATE));
     TEST_ASSERT_EQUAL(11, frameSize(MsgType::OTA_CHUNK));          // header, index and at least one data byte
-    TEST_ASSERT_EQUAL(6, REVISION);
+    TEST_ASSERT_EQUAL(7, REVISION);
     TEST_ASSERT_EQUAL(0x10, LINK_FEATURE_OTA);
 }
 
@@ -136,6 +180,7 @@ int main(int argc, char** argv) {
     RUN_TEST(test_short_frame_with_appended_fields_is_accepted);
     RUN_TEST(test_parse_header_rejects_foreign_frames);
     RUN_TEST(test_effect_and_hold_structs_keep_wire_size);
+    RUN_TEST(test_traffic_light_thresholds);
     RUN_TEST(test_ping_pong_timestamps_round_trip);
     RUN_TEST(test_clock_sync_picks_sample_with_smallest_delay);
     RUN_TEST(test_ota_frames_keep_their_layout);

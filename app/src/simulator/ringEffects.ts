@@ -35,6 +35,11 @@ export type RingEffect = {
   percent?: number;
   /** only these LEDs (central `leds`); the others keep the static colours */
   leds?: readonly number[];
+  /**
+   * `trafficLight` with `yellowAtMs` / `redAtMs` (format 7, #157): the remaining times at which it turns yellow
+   * and red; a missing one is 2/3 resp. 1/3 of the effect (as the firmware, programs.md §7.12)
+   */
+  trafficAt?: { yellow?: number; red?: number };
   /** a block that draws the ring itself (charge, release): the 18 colours at time t, instead of `kind` */
   frame?: (t: number) => Rgb[];
 };
@@ -83,7 +88,7 @@ function frame(effect: RingEffect, t: number): Rgb[] {
     case "colorShift":
       return all(mix(color, color2, p));
     case "trafficLight":
-      return all([GREEN, YELLOW, RED][Math.min(2, Math.floor(p * 3))]!);
+      return all([GREEN, YELLOW, RED][trafficLightPhase(effect.trafficAt, elapsed, length)]!);
     case "blink":
       return all(elapsed % period < period / 2 ? color : color2);
     case "pulse":
@@ -101,6 +106,20 @@ function frame(effect: RingEffect, t: number): Rgb[] {
       return Array.from({ length: LED_COUNT }, (_, i) => (i < lit ? color : color2));
     }
   }
+}
+
+/**
+ * 0 green, 1 yellow, 2 red at `elapsed` of an effect of `length` ms (firmware Protocol::trafficLightPhase):
+ * thirds, or the switch points of `yellowAtMs` / `redAtMs` (remaining times, clamped to 0 … length, red not
+ * before yellow).
+ */
+export function trafficLightPhase(at: RingEffect["trafficAt"], elapsed: number, length: number): number {
+  if (length <= 0 || elapsed >= length) return 2;
+  if (!at || (at.yellow === undefined && at.red === undefined)) return Math.min(2, Math.floor((elapsed * 3) / length));
+  const clamp = (v: number) => Math.min(length, Math.max(0, v));
+  const yellow = at.yellow === undefined ? Math.floor((length * 2) / 3) : clamp(at.yellow);
+  const red = Math.min(yellow, at.red === undefined ? Math.floor(length / 3) : clamp(at.red));
+  return elapsed >= length - red ? 2 : elapsed >= length - yellow ? 1 : 0;
 }
 
 /** The ring at time `t`: `base` (static colours) until the effect starts, then the effect over it. */
@@ -140,7 +159,14 @@ export const COUNTDOWN_STYLES = ["secret", "drain", "fill", "dim", "colorShift",
  * The effect of a block's countdown (programs.md §7.12): a timed effect from `startAt` to `endAt`
  * in the lit colour `lit`, on a dark ring; `colorShift` goes on to `endColor`. `secret` has none.
  */
-export function countdownEffect(style: unknown, lit: Rgb, endColor: Rgb, startAt: number, endAt: number): RingEffect | null {
+export function countdownEffect(
+  style: unknown,
+  lit: Rgb,
+  endColor: Rgb,
+  startAt: number,
+  endAt: number,
+  trafficAt?: RingEffect["trafficAt"],
+): RingEffect | null {
   if (typeof style !== "string" || style === "secret" || !(COUNTDOWN_STYLES as readonly string[]).includes(style)) return null;
   if (endAt <= startAt) return null; // no time limit, no countdown
   return {
@@ -151,6 +177,7 @@ export function countdownEffect(style: unknown, lit: Rgb, endColor: Rgb, startAt
     endAt,
     periodMs: 500,
     brightness: 255,
+    ...(style === "trafficLight" && trafficAt && (trafficAt.yellow !== undefined || trafficAt.red !== undefined) ? { trafficAt } : {}),
   };
 }
 

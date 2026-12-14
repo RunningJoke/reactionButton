@@ -114,7 +114,7 @@ void ToggleBlock::enter(BlockContext& ctx) {
 
         EffectDesc waiting = {EffectId::NONE, 0, Color::OFF, 255, 0, 0, 0, 0};
         if(counting) {
-            this->countdown.describe(this->colorOf(startOwner), (uint32_t)duration, waiting);
+            this->countdown.describe(ctx.vars, this->colorOf(startOwner), (uint32_t)duration, waiting);
         }
 
         if(central) {

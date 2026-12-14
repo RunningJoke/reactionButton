@@ -49,8 +49,9 @@ void ButtonBlock::enter(BlockContext& ctx) {
 
     this->centralCounting = false;
     Protocol::EffectDesc effect;
-    if(this->countdown.describe(this->countdown.fromColor, this->timeout, effect)) {
-        ctx.leds.playEffect(effect);
+    uint32_t elapsedMs = 0;
+    if(this->countdown.describe(ctx.vars, this->countdown.fromColor, this->timeout, effect, &elapsedMs)) {
+        ctx.leds.playEffect(effect, elapsedMs > 0 ? esp_timer_get_time() - (int64_t)elapsedMs * 1000 : 0);
         this->centralCounting = true;
     }
 }

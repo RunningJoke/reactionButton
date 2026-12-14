@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { SlidersHorizontal } from "lucide-react";
 import { blockType, fieldLevel, type Block, type FieldDef } from "@reactpod/program-model";
 import { SwitchRow } from "../wizard/controls";
-import { COUNTDOWN_FIELDS } from "./countdown";
+import { COUNTDOWN_FIELDS, TRAFFIC_LIGHT_FIELDS } from "./countdown";
 import { ColorField, LedsField, SuggestField, ValueField } from "./fields";
 import { chargeMode, releaseMode, setChargeMode } from "./holdStep";
 import { EditableField, NameListField, editableValue, nameItems } from "./ListFields";
@@ -21,8 +21,9 @@ import styles from "./StepSheet.module.css";
 export function moreFieldsOf(block: Block): FieldDef[] {
   // colour shift asks for its second colour above; only blink, spin, fill and drain have a background
   const mode = block.type === "release" ? releaseMode(block) : block.type === "charge" ? chargeMode(block) : undefined;
+  // the effect block shows the traffic light's switch points here, the countdown inside its own row
   const own: readonly string[] = [
-    ...COUNTDOWN_FIELDS,
+    ...(block.type === "effect" ? (block.effect === "trafficLight" ? [] : TRAFFIC_LIGHT_FIELDS) : COUNTDOWN_FIELDS),
     ...(block.type === "toggle" ? TOGGLE_RESULTS.map((r) => r[0]) : []),
     ...(block.type === "charge" ? ["color2"] : []),
     ...(block.type === "effect" && !["blink", "spin", "fill", "drain"].includes(String(block.effect)) ? ["color2"] : []),

@@ -102,10 +102,10 @@ void ReleaseBlock::enter(BlockContext& ctx) {
     // countdown: over maxHoldMs from the hold start (trigger), over timeoutMs from the switch (signal)
     if(this->signal) {
         if(this->timeout > 0) {
-            this->countdown.describe(this->goColor, this->timeout, hold.effect);
+            this->countdown.describe(ctx.vars, this->goColor, this->timeout, hold.effect);
         }
     } else if(this->maxHold > 0) {
-        this->countdown.describe(this->heldColor, this->maxHold, hold.effect);
+        this->countdown.describe(ctx.vars, this->heldColor, this->maxHold, hold.effect);
     }
 
     this->armed = this->startHold(ctx, command);

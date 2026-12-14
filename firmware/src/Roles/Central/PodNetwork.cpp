@@ -272,14 +272,20 @@ uint8_t PodNetwork::arm(uint8_t podId, const ArmCommand& command) {
     arm.waiting = command.waiting;
     arm.hold = command.hold;
     arm.toggle = command.toggle;
+    arm.waitingElapsedMs = command.waitingElapsedMs;
     // the waiting effect is appended only when the pod plays it; otherwise it shows colorActive.
     // The hold parameters follow the waiting effect, so a hold activation always sends both; the
     // toggle parameters follow the hold parameters (zeroed for a toggle activation).
     bool withEffect = command.waiting.effect != EffectId::NONE && this->supportsEffects(podId);
-    if(toggle) {
+    // The elapsed time of the waiting effect follows the toggle parameters (zeroed when unused).
+    bool elapsed = withEffect && command.waitingElapsedMs > 0;
+    if(toggle || (elapsed && !hold)) {
         memset(&arm.hold, 0, sizeof(arm.hold));
     }
-    uint8_t len = toggle ? sizeof(arm) : hold ? offsetof(Arm, toggle)
+    if(elapsed && !toggle) {
+        memset(&arm.toggle, 0, sizeof(arm.toggle));
+    }
+    uint8_t len = elapsed ? sizeof(arm) : toggle ? offsetof(Arm, waitingElapsedMs) : hold ? offsetof(Arm, toggle)
                 : (withEffect ? offsetof(Arm, hold) : offsetof(Arm, waiting));
     this->link.send(pod.mac, &arm, len, 5, -1, true);
     return pod.cmdSeq;

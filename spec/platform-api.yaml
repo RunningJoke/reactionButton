@@ -198,6 +198,7 @@ paths:
                             - toggleNeedsDuration
                             - toggleDurationBothForms
                             - countdownNotSupported
+                            - trafficLightOrder
                             - namesInvalid
                             - namesTooMany
                             - variableNotDeclared

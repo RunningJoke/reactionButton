@@ -85,6 +85,9 @@
     { "name": "summary: targetMs not a whole number", "valid": false, "blocks": [{ "name": "S", "type": "summary", "metric": "reaction", "show": true, "targetMs": 450.5, "next": "L" }] },
     { "name": "summary: negative showMs", "valid": false, "blocks": [{ "name": "S", "type": "summary", "metric": "reaction", "show": true, "targetMs": 450, "showMs": -1, "next": "L" }] },
     { "name": "summary: showMs above 60 s", "valid": false, "blocks": [{ "name": "S", "type": "summary", "metric": "reaction", "show": true, "targetMs": 450, "showMs": 60001, "next": "L" }] },
-    { "name": "summary: show must be a boolean", "valid": false, "blocks": [{ "name": "S", "type": "summary", "metric": "reaction", "show": "yes", "next": "L" }] }
+    { "name": "summary: show must be a boolean", "valid": false, "blocks": [{ "name": "S", "type": "summary", "metric": "reaction", "show": "yes", "next": "L" }] },
+    { "name": "countdownTotalMs on a press (format 7)", "valid": true, "variables": { "LEFT": 120000, "TOTAL": 300000 }, "blocks": [{ "name": "B", "type": "button", "timeoutMs": "LEFT", "countdown": "drain", "countdownTotalMs": "TOTAL", "next": "L", "timeout": "L" }] },
+    { "name": "trafficLight: own switch points on an effect and a countdown (format 7)", "valid": true, "variables": { "RED_AT": 3000 }, "blocks": [{ "name": "E", "type": "effect", "effect": "trafficLight", "durationMs": 30000, "yellowAtMs": 10000, "redAtMs": "RED_AT", "next": "B" }, { "name": "B", "type": "button", "timeoutMs": 20000, "countdown": "trafficLight", "yellowAtMs": 5000, "next": "L", "timeout": "L" }] },
+    { "name": "trafficLight: red before yellow", "valid": false, "blocks": [{ "name": "E", "type": "effect", "effect": "trafficLight", "durationMs": 30000, "yellowAtMs": 3000, "redAtMs": 10000, "next": "L" }] }
   ]
 }

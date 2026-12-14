@@ -35,6 +35,9 @@ bool EffectBlock::configure(JsonObjectConst json, BlockLoadContext& ctx) {
         || !this->brightness.parse(json["brightness"], ctx.vars) || !this->syncStartMs.parse(json["syncStartMs"], ctx.vars)) {
         return ctx.fail("invalid 'durationMs', 'periodMs', 'brightness' or 'syncStartMs'");
     }
+    if(!this->yellowAtMs.parse(json["yellowAtMs"], ctx.vars) || !this->redAtMs.parse(json["redAtMs"], ctx.vars)) {
+        return ctx.fail("invalid 'yellowAtMs' or 'redAtMs'");
+    }
 
     for(JsonVariantConst led : json["leds"].as<JsonArrayConst>()) {
         uint8_t index = led.as<uint8_t>();
@@ -75,6 +78,9 @@ BlockStatus EffectBlock::execute(BlockContext& ctx) {
             // from brightness down to dark
             desc.param = (uint8_t)level;
             desc.brightness = 0;
+        } else if(this->effect == EffectId::TRAFFIC_LIGHT && (this->yellowAtMs.isSet() || this->redAtMs.isSet())) {
+            Protocol::setTrafficLightThresholds(desc, this->yellowAtMs.isSet() ? this->yellowAtMs.get(ctx.vars) : -1,
+                                                this->redAtMs.isSet() ? this->redAtMs.get(ctx.vars) : -1);
         }
 
         // all targets start together, lead time for the commands to arrive

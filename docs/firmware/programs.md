@@ -94,6 +94,8 @@ is left (remote: when the central receives the press). Same name on one block = 
 | `countdownColor` | named end colour of `colorShift` | red |
 | `countdownTarget` | `delay` only: `"central"`, `"all"`, `"peripherals"`, pod id (value) | `"central"` |
 | `countdownFrom` | `delay`, `button` only: named start colour | green |
+| `countdownTotalMs` | `delay`, `button`, `remotePress` (≥ 7): value, the span the countdown stands for. A shorter time limit starts the effect part-way (chess clock) | = time limit |
+| `yellowAtMs`, `redAtMs` | `trafficLight` (≥ 7): value, remaining time at which it turns yellow / red | ⅔ / ⅓ of the countdown |
 
 Runs over the block's time limit, starting in the lit colour. A `button`, `remotePress` or
 `remoteMultiPress` with a countdown but no time limit is rejected. A press stops it; reaction times are
@@ -135,6 +137,7 @@ types older firmware ignores them (validator warning `fieldNeedsFormat`), except
 | `leds` | central only | all |
 | `syncStartMs` | value: common start after entry | 20 |
 | `wait` | `true`: continue when the effect ended; `false`: at once | false |
+| `yellowAtMs`, `redAtMs` | `trafficLight` (≥ 7): value, remaining time at which it turns yellow / red | ⅔ / ⅓ of `durationMs` |
 
 Frames as link-protocol §2.1 (`spin` segment 3). Timed effects without `durationMs` jump to the end frame.
 `wait: true` with an endless effect is an error. Any later light on the same ring replaces it. §7.11.
@@ -243,6 +246,7 @@ fields, ports or semantics, or a detail of §7 changes.
 | 4 | 2.10 | `toggle` (§7.15), link revision 3 |
 | 5 | 2.11 | `communicate` (§7.16), report buffer and its ops |
 | 6 | 2.13 | `summary` `show`, `targetMs`, `showMs` (§7.7) |
+| 7 | 2.22 | `countdownTotalMs`; `yellowAtMs` / `redAtMs` of `trafficLight` (countdown and `effect`) (§7.12, link revision 7) |
 
 Older programs run unchanged on newer firmware. Top-level fields only the app reads (`story`, `labels`,
 §1.2) are no revision: every firmware ignores unknown top-level keys.
@@ -374,6 +378,14 @@ A ring effect with lit colour `L`, playing time `D`:
 | `trafficLight` | colours ignored | red |
 
 `T` = time limit read on enter; `T` ≤ 0 → no countdown; `secret` never plays.
+`countdownTotalMs` `S` (read on enter; `delay`, `button`, `remotePress`): `S > T` → the effect runs over
+`D = S` and starts `S − T` in the past, at the frame for `(S − T) / S`, so it still ends with the time limit
+(`drain`, `S` 300000, `T` 120000: 8 of 18 LEDs lit at the start). `S ≤ T` → as without. Peripherals with
+older firmware, and pods whose clock is not synced (EFFECT of `delay`), play the whole effect over `T`.
+`trafficLight` with `yellowAtMs` / `redAtMs` (read on enter, also on the `effect` block): yellow from `D −
+yellowAtMs`, red from `D − redAtMs` (remaining time, also counted over `countdownTotalMs`). Clamped to
+`0 … D`; a red after the yellow is moved to the yellow (validator error for two numbers). Exact for `D` ≤ 65535
+ms, otherwise at most `D` / 65535 late. Pods with older firmware show thirds. Not for the `charge` style.
 - `delay`: L = `countdownFrom`. Central only: starts on enter, `D = T`. Target with peripherals and
   `T > 20`: starts 20 ms after entry on all targets, `D = T − 20`. Leaving stops the central's effect (last
   frame stays).

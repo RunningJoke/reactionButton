@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string>
+#include "freertos/semphr.h"   // as the real NimBLE headers (PhoneConfig.cpp uses semaphores without its own include)
 
 #define BLE_HS_CONN_HANDLE_NONE 0xffff
 #define BLE_HS_ADV_F_DISC_GEN 0x02

@@ -89,7 +89,7 @@ void RemoteMultiplePressBlock::enter(BlockContext& ctx) {
             this->remainingMask |= 1UL << i;
         }
         if(counting) {
-            this->countdown.describe(command.colorActive, (uint32_t)countdownMs, command.waiting);
+            this->countdown.describe(ctx.vars, command.colorActive, (uint32_t)countdownMs, command.waiting);
         }
         this->cmdSeqs[i] = ctx.network->arm(i, command);
     }
@@ -99,7 +99,7 @@ void RemoteMultiplePressBlock::enter(BlockContext& ctx) {
     }
     if(counting && this->includeCentral) {
         bool centralAvoid = (this->avoidMask & (1UL << this->podCount)) != 0;
-        this->countdown.describe(centralAvoid ? this->remoteAvoidColor : this->remoteHitColor,
+        this->countdown.describe(ctx.vars, centralAvoid ? this->remoteAvoidColor : this->remoteHitColor,
                                  (uint32_t)countdownMs, this->centralCountdown);
     }
 

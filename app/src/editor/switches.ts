@@ -287,7 +287,7 @@ function setTimeLimit(d: Draft, name: string, on: boolean, options: SwitchOption
   const already = switchState(block, "timeLimit");
   if (!on) {
     // a countdown runs over the time limit: it goes with it
-    for (const f of ["timeoutMs", "minTimeoutMs", "maxTimeoutMs", "maxHoldMs", "countdown", "countdownColor", "countdownFrom"]) delete block[f];
+    for (const f of ["timeoutMs", "minTimeoutMs", "maxTimeoutMs", "maxHoldMs", "countdown", "countdownColor", "countdownFrom", "countdownTotalMs"]) delete block[f];
     cutBranch(d, name, "timeout");
     return;
   }

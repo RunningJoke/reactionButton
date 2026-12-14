@@ -87,6 +87,7 @@ export const ISSUE_CODES = [
   "toggleNeedsDuration",
   "toggleDurationBothForms",
   "countdownNotSupported",
+  "trafficLightOrder", // yellowAtMs / redAtMs: red before yellow (#157)
   "namesInvalid", // communicate: a metric or variable name is empty or longer than 32 characters
   "namesTooMany", // communicate: more than 8 metrics, variables or editable variables
   "variableNotDeclared", // communicate: vars / editable name is not a variable of the program
@@ -592,11 +593,15 @@ function checkTypeRules(
     }
   }
   // countdown fields on a block type without a time (like tools/validate_programs.py)
-  const countdownFields = ["countdown", "countdownColor", "countdownFrom", "countdownTarget"];
+  const countdownFields = ["countdown", "countdownColor", "countdownFrom", "countdownTarget", "countdownTotalMs"];
   if (countdownFields.some((f) => block[f] !== undefined) && def.type !== "delay" && def.type !== "toggle" && !(TIMEOUT_TYPES as readonly string[]).includes(def.type)) {
     out.error("countdownNotSupported", file, at("countdown"));
   }
   if (block.countdownTarget !== undefined && def.type !== "delay") out.error("countdownTargetNotDelay", file, at("countdownTarget"));
+  // trafficLight switch points (format 7): remaining times, so red must not come before yellow
+  if (typeof block.yellowAtMs === "number" && typeof block.redAtMs === "number" && block.redAtMs > block.yellowAtMs) {
+    out.error("trafficLightOrder", file, at("redAtMs", { yellow: block.yellowAtMs, red: block.redAtMs }));
+  }
   if (def.type === "charge" && typeof block.maxMs === "number" && block.maxMs < 1) out.error("maxMsTooSmall", file, at("maxMs", { min: 1 }));
   if ((def.type === "charge" || def.type === "release") && typeof block.pod === "string" && (block.pod === "all" || block.pod === "peripherals")) {
     out.error("podSingleOnly", file, at("pod", { value: block.pod }));

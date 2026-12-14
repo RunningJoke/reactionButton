@@ -24,14 +24,30 @@ bool Countdown::parse(JsonObjectConst json, BlockLoadContext& ctx) {
     if(!json["countdownFrom"].isNull() && !JsonUtil::parseRemoteColor(json["countdownFrom"], this->fromColor)) {
         return ctx.fail("invalid 'countdownFrom' (named colours only)");
     }
+    if(!this->totalMs.parse(json["countdownTotalMs"], ctx.vars)) {
+        return ctx.fail("invalid 'countdownTotalMs'");
+    }
+    if(!this->yellowAtMs.parse(json["yellowAtMs"], ctx.vars) || !this->redAtMs.parse(json["redAtMs"], ctx.vars)) {
+        return ctx.fail("invalid 'yellowAtMs' or 'redAtMs'");
+    }
     return true;
 }
 
-bool Countdown::describe(uint8_t litColor, uint32_t durationMs, EffectDesc& out) const {
+bool Countdown::describe(const VariableManager& vars, uint8_t litColor, uint32_t durationMs, EffectDesc& out,
+                         uint32_t* elapsedMs) const {
+    if(elapsedMs != nullptr) {
+        *elapsedMs = 0;
+    }
     if(!this->active() || durationMs == 0) {
         return false;
     }
-    out = EffectDesc{EffectId::NONE, litColor, Protocol::Color::OFF, 255, durationMs, 0, 0, 0};
+    uint32_t effectMs = durationMs;
+    int64_t totalMs = elapsedMs != nullptr && this->totalMs.isSet() ? this->totalMs.get(vars) : 0;
+    if(totalMs > (int64_t)durationMs) {
+        effectMs = totalMs > (int64_t)UINT32_MAX ? UINT32_MAX : (uint32_t)totalMs;
+        *elapsedMs = effectMs - durationMs;
+    }
+    out = EffectDesc{EffectId::NONE, litColor, Protocol::Color::OFF, 255, effectMs, 0, 0, 0};
     switch(this->style) {
         case Style::DRAIN:
             out.effect = EffectId::DRAIN;
@@ -50,6 +66,10 @@ bool Countdown::describe(uint8_t litColor, uint32_t durationMs, EffectDesc& out)
             break;
         case Style::TRAFFIC_LIGHT:
             out.effect = EffectId::TRAFFIC_LIGHT;
+            if(this->yellowAtMs.isSet() || this->redAtMs.isSet()) {
+                Protocol::setTrafficLightThresholds(out, this->yellowAtMs.isSet() ? this->yellowAtMs.get(vars) : -1,
+                                                    this->redAtMs.isSet() ? this->redAtMs.get(vars) : -1);
+            }
             break;
         default:
             return false;
